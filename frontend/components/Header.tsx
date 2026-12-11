@@ -12,7 +12,7 @@ export default function Header() {
             <BookMarked className="h-[18px] w-[18px] text-amber-400" />
           </div>
           <span className="text-[15px] font-semibold tracking-tight text-slate-100">
-            ResearchMate
+            PaperScope
           </span>
         </Link>
       </div>

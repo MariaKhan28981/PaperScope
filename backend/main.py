@@ -11,7 +11,7 @@ import db
 import pdf_processor
 from graph import get_graph
 
-app = FastAPI(title="ResearchMate AI API")
+app = FastAPI(title="PaperScope AI API")
 
 app.add_middleware(
     CORSMiddleware,

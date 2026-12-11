@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ResearchMate — AI Research Paper Assistant",
+  title: "PaperScope — AI Research Paper Assistant",
   description: "Chat with your academic papers.",
 };
 
