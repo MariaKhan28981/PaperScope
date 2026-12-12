@@ -104,7 +104,7 @@ export default function ChatPage() {
           </div>
         )}
 
-        <div className="flex-1 space-y-4">
+        <div className="flex-1 space-y-4 pb-40">
           {!historyLoaded && (
             <p className="text-xs text-slate-500">Pulling up your earlier conversation…</p>
           )}
@@ -129,7 +129,7 @@ export default function ChatPage() {
           </p>
         )}
 
-        <div className="sticky bottom-6 mt-6 space-y-3">
+        <div className="-mx-6 sticky bottom-0 mt-6 space-y-3 border-t border-slate-800/80 bg-slate-950 px-6 pb-6 pt-3">
           <QuickActions onSelect={(prompt) => handleSend(prompt)} disabled={thinking} />
           <ChatInput value={input} onChange={setInput} onSend={() => handleSend()} disabled={thinking} />
         </div>
