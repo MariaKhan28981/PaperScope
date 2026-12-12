@@ -96,7 +96,7 @@ export default function LibraryPage() {
                       onClick={() => setView(option)}
                       aria-pressed={view === option}
                       className={`px-3 py-2 text-xs capitalize ${
-                        view === option ? "bg-surface-muted text-ink" : "bg-surface text-muted"
+                        view === option ? "bg-sunken text-ink" : "bg-surface text-muted"
                       }`}
                     >
                       {option}

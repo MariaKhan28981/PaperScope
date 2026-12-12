@@ -141,7 +141,7 @@ export default function ChatPage() {
               </span>
             </div>
             {paper?.file_available === false ? (
-              <div className="flex flex-1 items-center justify-center bg-surface-muted p-6">
+              <div className="flex flex-1 items-center justify-center bg-sunken p-6">
                 <p className="max-w-sm text-center text-sm leading-6 text-muted">
                   The original PDF is not stored for this older library entry. Upload the paper
                   again to use page-linked reading.
@@ -152,7 +152,7 @@ export default function ChatPage() {
                 key={`${paper.id}-${currentPage}`}
                 title={`PDF viewer for ${paper.title}`}
                 src={`${paperFileUrl(paper.id)}#page=${currentPage}`}
-                className="min-h-0 flex-1 bg-surface-muted"
+                className="min-h-0 flex-1 bg-sunken"
               />
             ) : (
               <div className="flex flex-1 items-center justify-center text-sm text-muted">
@@ -192,7 +192,7 @@ export default function ChatPage() {
               ))}
               {thinking && <AgentLoader />}
               {error && (
-                <p className="border border-line bg-surface-muted p-3 text-sm text-ink" role="alert">
+                <p className="border border-line bg-sunken p-3 text-sm text-ink" role="alert">
                   {error}
                 </p>
               )}

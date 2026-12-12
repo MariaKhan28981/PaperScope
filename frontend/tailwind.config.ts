@@ -5,20 +5,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#e9e6de",
-        surface: "#f2f0e9",
-        "surface-muted": "#e2ded4",
-        line: "#c9c4b8",
-        ink: "#252720",
-        muted: "#65665d",
-        accent: "#8a5107",
+        canvas: "#F4F0E6",
+        surface: "#FFFFFF",
+        sunken: "#EBE5D6",
+        line: "#DDD5C3",
+        ink: "#1C1A16",
+        muted: "#6E6757",
+        accent: {
+          DEFAULT: "#24408E",
+          hover: "#1B3270",
+          soft: "#E3E9F7",
+        },
+        mark: "#F6D55C",
+        success: "#2F7D5B",
+        danger: "#B4412F",
       },
       fontFamily: {
-        sans: ["Arial", "Helvetica", "sans-serif"],
-        serif: ["Georgia", "Cambria", "serif"],
+        sans: ["var(--font-inter)", "Arial", "sans-serif"],
+        serif: ["var(--font-source-serif-4)", "Georgia", "serif"],
       },
     },
   },
-  plugins: [],
+  plugins: [require("@tailwindcss/typography")],
 };
 export default config;

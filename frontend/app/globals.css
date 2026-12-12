@@ -3,20 +3,29 @@
 @tailwind utilities;
 
 * {
-  scrollbar-color: #a7a194 #e9e6de;
+  scrollbar-color: theme("colors.line") theme("colors.canvas");
   scrollbar-width: thin;
 }
 
 ::selection {
-  background: #d7c49f;
-  color: #252720;
+  @apply bg-accent-soft text-ink;
 }
 
 :focus-visible {
-  outline: 2px solid #8a5107;
-  outline-offset: 2px;
+  @apply outline-none ring-2 ring-accent/40 ring-offset-2 ring-offset-canvas;
 }
 
 textarea {
   field-sizing: content;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
