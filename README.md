@@ -97,3 +97,18 @@ indexing to finish, then click into it to chat.
   agent for higher-precision answers on long papers.
 - Stream the writer agent's response token-by-token to the frontend
   instead of waiting for the full answer.
+
+  ### To restart the project
+    ### Terminal 1
+        ollama pull llama3.2
+        ollama pull nomic-embed-text
+    ### Terminal 2
+        cd backend
+        python -m venv .venv
+        \venv\Scripts\Activate.ps1
+        pip install -r requirements.txt
+        uvicorn main:app --reload --port 8000
+  ### Terminal 3
+        cd frontend
+        npm install
+        npm run dev
