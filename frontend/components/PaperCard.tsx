@@ -40,14 +40,13 @@ export default function PaperCard({
   onDelete: (id: string) => void;
   view: "grid" | "list";
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const removeButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <article
       className={`group relative min-w-0 border border-line bg-surface shadow-sm hover:shadow-md ${
-        view === "grid" ? "min-h-[190px]" : "min-h-[116px]"
+        view === "grid" ? "min-h-[164px]" : "min-h-[104px]"
       }`}
     >
       <div
@@ -56,12 +55,12 @@ export default function PaperCard({
       />
       <Link
         href={`/chat/${paper.id}`}
-        className={`flex h-full min-w-0 flex-col gap-4 p-5 pt-6 pr-14 ${
+        className={`flex h-full min-w-0 flex-col gap-3 p-4 pt-5 pr-12 ${
           view === "list" ? "sm:flex-row sm:items-center sm:justify-between" : ""
         }`}
       >
         <div className="min-w-0">
-          <h3 className="line-clamp-2 font-serif text-lg leading-snug text-ink">
+          <h3 className="line-clamp-2 font-serif text-base leading-snug text-ink">
             {paper.title}
           </h3>
           {paper.author && (
@@ -80,33 +79,16 @@ export default function PaperCard({
 
       <div className="absolute right-2 top-2 z-10">
         <button
-          ref={menuButtonRef}
+          ref={removeButtonRef}
           type="button"
-          aria-label={`More options for ${paper.title}`}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-          className="h-8 w-8 text-lg leading-none text-muted hover:bg-sunken hover:text-ink"
+          aria-label={`Remove ${paper.title}`}
+          onClick={() => setConfirmOpen(true)}
+          className="flex h-8 w-8 items-center justify-center text-muted hover:bg-sunken hover:text-danger"
         >
-          ⋯
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+            <path d="M4.5 6h11m-9.5 0 .6 10h6.8L14 6M8 6V4.5h4V6m-3 3v4m2-4v4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
-        {menuOpen && (
-          <div
-            role="menu"
-            className="absolute right-0 top-full mt-1 min-w-32 border border-line bg-surface p-1"
-          >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false);
-                setConfirmOpen(true);
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-danger hover:bg-sunken"
-            >
-              Remove
-            </button>
-          </div>
-        )}
       </div>
 
       <ConfirmDialog
@@ -114,7 +96,7 @@ export default function PaperCard({
         title="Remove this paper?"
         description={`“${paper.title}” and its conversation will be removed from your library.`}
         confirmLabel="Remove paper"
-        returnFocusRef={menuButtonRef}
+        returnFocusRef={removeButtonRef}
         onConfirm={() => {
           setConfirmOpen(false);
           onDelete(paper.id);

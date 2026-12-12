@@ -19,6 +19,17 @@ textarea {
   field-sizing: content;
 }
 
+.chat-resizable-grid {
+  --paper-panel: 56fr;
+  --chat-panel: 44fr;
+}
+
+@media (min-width: 768px) {
+  .chat-resizable-grid {
+    grid-template-columns: minmax(0, var(--paper-panel)) 12px minmax(0, var(--chat-panel));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

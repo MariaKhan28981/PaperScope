@@ -5,20 +5,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F4F0E6",
-        surface: "#FFFFFF",
-        sunken: "#EBE5D6",
-        line: "#DDD5C3",
-        ink: "#1C1A16",
-        muted: "#6E6757",
+        canvas: "#F5F2EA",
+        surface: "#FFFEFB",
+        sunken: "#ECE9E0",
+        line: "#DDD9CD",
+        ink: "#202C3A",
+        muted: "#65717D",
         accent: {
-          DEFAULT: "#24408E",
-          hover: "#1B3270",
-          soft: "#E3E9F7",
+          DEFAULT: "#2F7075",
+          hover: "#245B60",
+          soft: "#E2EFED",
         },
-        mark: "#F6D55C",
-        success: "#2F7D5B",
-        danger: "#B4412F",
+        mark: "#D5E7E4",
+        success: "#2F7075",
+        danger: "#202C3A",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "sans-serif"],

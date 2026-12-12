@@ -23,7 +23,7 @@ export default function UploadingCard({
 
   return (
     <article
-      className="flex min-h-[190px] flex-col justify-center border border-line bg-surface p-5"
+      className="flex min-h-[164px] flex-col justify-center border border-line bg-surface p-4"
       aria-live="polite"
     >
       <div className="flex items-center gap-3">

@@ -15,7 +15,7 @@ interface DropzoneProps {
 
 const VARIANT_CLASSES = {
   hero: "min-h-[260px] p-6",
-  grid: "min-h-[190px] p-5",
+  grid: "min-h-[164px] p-4",
   empty: "min-h-[320px] p-8 md:items-center md:text-center",
 } as const;
 
@@ -94,12 +94,13 @@ export default function Dropzone({
       />
 
       {busy ? (
-        <>
-          <p className="text-sm font-medium text-ink">Upload started…</p>
-          <p className="max-w-[28ch] text-xs leading-5 text-muted">
-            Indexing continues in the paper card below.
-          </p>
-        </>
+        <div className="flex items-center gap-3" role="status" aria-live="polite">
+          <span
+            aria-hidden="true"
+            className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-accent"
+          />
+          <p className="text-sm font-medium text-ink">Processing paper…</p>
+        </div>
       ) : (
         <>
           <p className="font-serif text-xl text-ink">Add a research paper</p>
@@ -110,6 +111,11 @@ export default function Dropzone({
             Choose PDF
           </span>
         </>
+      )}
+      {busy && (
+        <p className="max-w-[28ch] text-xs leading-5 text-muted">
+          Uploading and indexing your paper. This may take a moment.
+        </p>
       )}
     </div>
   );

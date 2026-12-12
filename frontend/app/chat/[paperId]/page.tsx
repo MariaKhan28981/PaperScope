@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Header from "@/components/Header";
@@ -33,7 +34,9 @@ export default function ChatPage() {
   const [retryQuestion, setRetryQuestion] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [mobilePanel, setMobilePanel] = useState<"paper" | "chat">("chat");
+  const [paperPanelSize, setPaperPanelSize] = useState(56);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const panelsRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
 
   useEffect(() => {
@@ -119,6 +122,43 @@ export default function ChatPage() {
     setMobilePanel("paper");
   }
 
+  function resizePanels(clientX: number) {
+    const bounds = panelsRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+
+    const availableWidth = bounds.width - 12;
+    const paperWidth = clientX - bounds.left - 6;
+    const nextSize = Math.round((paperWidth / availableWidth) * 100);
+    setPaperPanelSize(Math.max(30, Math.min(70, nextSize)));
+  }
+
+  function handleResizePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizePanels(event.clientX);
+  }
+
+  function handleResizePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      resizePanels(event.clientX);
+    }
+  }
+
+  function handleResizeKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      setPaperPanelSize((size) => Math.max(30, Math.min(70, size + direction * 5)));
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setPaperPanelSize(30);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setPaperPanelSize(70);
+    }
+  }
+
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-canvas">
       <Header />
@@ -130,7 +170,7 @@ export default function ChatPage() {
           <span className="h-5 border-l border-line" aria-hidden="true" />
           <h1
             title={paper?.title ?? undefined}
-            className="min-w-0 flex-1 truncate font-serif text-base text-ink"
+            className="min-w-0 flex-1 truncate rounded bg-accent-soft px-2 py-1 font-serif text-base font-semibold text-accent"
           >
             {paper?.title ?? "Loading paper…"}
           </h1>
@@ -172,10 +212,20 @@ export default function ChatPage() {
           ))}
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div
+          ref={panelsRef}
+          className="chat-resizable-grid grid min-h-0 flex-1 grid-cols-1"
+          style={
+            {
+              "--paper-panel": `${paperPanelSize}fr`,
+              "--chat-panel": `${100 - paperPanelSize}fr`,
+            } as CSSProperties
+          }
+        >
           <section
+            id="paper-panel"
             aria-label="Paper viewer"
-            className={`${mobilePanel === "paper" ? "flex" : "hidden"} min-h-0 flex-col border-r border-line bg-sunken md:flex`}
+            className={`${mobilePanel === "paper" ? "flex" : "hidden"} min-h-0 flex-col bg-sunken md:flex`}
           >
             {paper?.file_available === false ? (
               <div className="flex flex-1 items-center justify-center bg-sunken p-6">
@@ -188,7 +238,6 @@ export default function ChatPage() {
               <PdfViewer
                 fileUrl={paperFileUrl(paper.id)}
                 page={currentPage}
-                onPageChange={setCurrentPage}
               />
             ) : (
               <div className="flex flex-1 items-center justify-center text-sm text-muted">
@@ -197,7 +246,26 @@ export default function ChatPage() {
             )}
           </section>
 
+          <div
+            role="separator"
+            aria-label="Resize paper and chat panels"
+            aria-controls="paper-panel chat-panel"
+            aria-orientation="vertical"
+            aria-valuemin={30}
+            aria-valuemax={70}
+            aria-valuenow={paperPanelSize}
+            aria-valuetext={`Paper ${paperPanelSize}%, chat ${100 - paperPanelSize}%`}
+            tabIndex={0}
+            onPointerDown={handleResizePointerDown}
+            onPointerMove={handleResizePointerMove}
+            onKeyDown={handleResizeKeyDown}
+            className="group hidden w-3 cursor-col-resize touch-none items-center justify-center bg-canvas md:flex"
+          >
+            <span className="h-10 w-1 rounded-full bg-line group-hover:bg-accent group-focus-visible:bg-accent" />
+          </div>
+
           <section
+            id="chat-panel"
             aria-label="Paper conversation"
             className={`${mobilePanel === "chat" ? "flex" : "hidden"} min-h-0 flex-col bg-surface md:flex`}
           >
@@ -210,10 +278,9 @@ export default function ChatPage() {
               {!historyLoaded && <p className="text-sm text-muted">Loading conversation…</p>}
               {historyLoaded && messages.length === 0 && (
                 <div className="max-w-sm">
-                  <h2 className="font-serif text-lg text-ink">{paper?.title}</h2>
+                  <h2 className="font-serif text-lg text-ink">Ready to explore this paper?</h2>
                   <p className="mt-1 text-sm leading-6 text-muted">
-                    Ask about its methods, findings, or limitations. Choose a prompt below to
-                    get started.
+                    Ask a question or choose a suggested prompt below to get started.
                   </p>
                 </div>
               )}

@@ -119,11 +119,9 @@ export default function LibraryPage() {
   return (
     <div className="min-h-dvh bg-canvas">
       <Header />
-      <Hero papers={papers}>
-        {!loading && papers.length > 0 && <Dropzone {...dropzoneProps} variant="hero" />}
-      </Hero>
+      <Hero papers={papers} />
 
-      <main className="mx-auto w-full max-w-6xl px-5 py-7 md:px-8">
+      <main className="mx-auto w-full max-w-6xl px-5 py-5 md:px-8">
         {error && (
           <p className="mb-5 border border-danger bg-surface p-3 text-sm text-danger" role="alert">
             {error}
