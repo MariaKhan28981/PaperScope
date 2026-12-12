@@ -13,13 +13,13 @@
 
 ![PaperScope library](docs/screenshots/library.jpeg)
 
-### PDF reader with page citations
-
-![PDF reader beside a chat with page citations](docs/screenshots/chat-citations.png)
-
 ### Empty chat with suggested prompts
 
 ![Empty chat state with suggested prompts](docs/screenshots/chat-empty.png)
+
+### PDF reader with page citations
+
+![PDF reader beside a chat with page citations](docs/screenshots/chat-citations.png)
 
 ## Features
 
