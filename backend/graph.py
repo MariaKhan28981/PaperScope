@@ -10,7 +10,7 @@ Two changes from the original prototype:
    can refer back to what was already discussed instead of treating every
    question as the first one.
 """
-from typing import TypedDict, List, Dict
+from typing import TypedDict, List, Dict, Any
 from langchain_ollama import ChatOllama
 from langgraph.graph import StateGraph, START, END
 
@@ -28,6 +28,7 @@ class AgentState(TypedDict):
     search_query: str
     context: str
     answer: str
+    sources: List[Dict[str, Any]]
 
 
 def _condense_question(question: str, chat_history: List[Dict[str, str]]) -> str:
@@ -79,6 +80,25 @@ def research_agent(state: AgentState):
         pass
 
     docs = vectorstore.similarity_search(search_query, k=5)
+    sources = []
+    seen_pages = set()
+    for doc in docs:
+        page = doc.metadata.get("page")
+        if page is None:
+            continue
+        try:
+            page_number = int(page)
+        except (TypeError, ValueError):
+            continue
+        if page_number not in seen_pages:
+            seen_pages.add(page_number)
+            sources.append(
+                {
+                    "page": page_number,
+                    "source": str(doc.metadata.get("source", "Unknown")),
+                }
+            )
+
     specific_context = "\n\n[TARGETED SEARCH RESULTS RELEVANT TO THE QUESTION]:\n" + "\n\n".join(
         f"[Source: {d.metadata.get('source', 'Unknown')}, Page: {d.metadata.get('page', 'Unknown')}]\n{d.page_content}"
         for d in docs
@@ -87,6 +107,7 @@ def research_agent(state: AgentState):
     return {
         "search_query": search_query,
         "context": f"{meta_context}{global_context}\n\n{specific_context}",
+        "sources": sources,
     }
 
 
@@ -107,6 +128,7 @@ CRITICAL INSTRUCTIONS:
 - If a [DOCUMENT PROPERTIES FROM THE PDF FILE ITSELF] section is present, treat it as authoritative for title/author questions.
 - For broad questions like "summarize the paper", synthesize across all provided sections rather than looking for one sentence that says "summary".
 - Use the recent conversation only to understand what the user is referring to; answer using the research context, not by inventing continuity.
+- Cite paper-specific factual claims with markers in exactly this form: [p. 3]. Only cite page numbers present in the targeted search results.
 - State facts directly and naturally, as if you had simply read the paper. Never mention where in the context you found something (don't say "targeted search results", "metadata", or guess a page number unless one was explicitly given in a [Source: ..., Page: ...] tag).
 - Do not guess or fabricate specifics. If the context truly lacks the information, respond with exactly: "I cannot find the answer in the provided documents." and nothing else.
 {history_text}

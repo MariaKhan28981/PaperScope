@@ -17,8 +17,27 @@ from langchain_ollama import OllamaEmbeddings
 from langchain_ollama import ChatOllama
 
 CHROMA_DIR = os.path.join(os.path.dirname(__file__), "chroma_db")
+PAPER_FILES_DIR = os.path.join(os.path.dirname(__file__), "papers")
 EMBED_MODEL = "nomic-embed-text"
 METADATA_MODEL = "llama3.2"
+
+
+def store_pdf(file_bytes: bytes, paper_id: str) -> str:
+    os.makedirs(PAPER_FILES_DIR, exist_ok=True)
+    path = os.path.join(PAPER_FILES_DIR, f"{paper_id}.pdf")
+    with open(path, "wb") as pdf_file:
+        pdf_file.write(file_bytes)
+    return path
+
+
+def get_pdf_path(paper_id: str) -> str:
+    return os.path.join(PAPER_FILES_DIR, f"{paper_id}.pdf")
+
+
+def delete_pdf(paper_id: str):
+    path = get_pdf_path(paper_id)
+    if os.path.isfile(path):
+        os.remove(path)
 
 
 def _extract_metadata_from_cover_page(filename: str, cover_page_text: str) -> dict:

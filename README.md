@@ -26,7 +26,7 @@ paperscope-ai/
 ├── backend/
 │   ├── main.py            # FastAPI app: /api/papers, /api/chat, /api/health
 │   ├── graph.py            # LangGraph: researcher agent -> writer agent
-│   ├── pdf_processor.py    # PDF -> chunks -> persisted Chroma collection
+│   ├── pdf_processor.py    # PDF -> chunks, stored PDF, and Chroma collection
 │   ├── db.py                # SQLite catalog of uploaded papers
 │   ├── requirements.txt
 │   └── chroma_db/           # created at runtime, gitignored
@@ -44,6 +44,11 @@ as the paper metadata (`chat_messages` table). Revisiting a paper's chat —
 even in a new tab or after a backend restart — reloads the full
 conversation. Use the "Clear conversation" button in the chat view to wipe
 a paper's history explicitly; there's no automatic expiry.
+
+Original uploaded PDFs are stored in `backend/papers/` and served through
+`/api/papers/{paper_id}/file` for the in-app reader. Chat responses include
+the retrieved page sources; those citation markers and page references are
+persisted with assistant messages so they remain available when reopening a chat.
 
 ## Setup
 

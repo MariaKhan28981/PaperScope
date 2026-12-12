@@ -8,8 +8,9 @@ instantly without touching the vector store at all.
 """
 import sqlite3
 import os
+import json
 from contextlib import contextmanager
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "papers_catalog.db")
 
@@ -41,10 +42,16 @@ def init_db():
                 role TEXT NOT NULL,
                 content TEXT NOT NULL,
                 created_at TEXT NOT NULL,
+                sources TEXT NOT NULL DEFAULT '[]',
                 FOREIGN KEY (paper_id) REFERENCES papers(id)
             )
             """
         )
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(chat_messages)")}
+        if "sources" not in columns:
+            conn.execute(
+                "ALTER TABLE chat_messages ADD COLUMN sources TEXT NOT NULL DEFAULT '[]'"
+            )
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_chat_messages_paper_id ON chat_messages(paper_id)"
         )
@@ -89,22 +96,33 @@ def delete_paper(paper_id: str):
         conn.execute("DELETE FROM chat_messages WHERE paper_id = ?", (paper_id,))
 
 
-def insert_message(paper_id: str, role: str, content: str, created_at: str):
+def insert_message(
+    paper_id: str,
+    role: str,
+    content: str,
+    created_at: str,
+    sources: Optional[List[Dict[str, Any]]] = None,
+):
     with _connect() as conn:
         conn.execute(
-            """INSERT INTO chat_messages (paper_id, role, content, created_at)
-               VALUES (?, ?, ?, ?)""",
-            (paper_id, role, content, created_at),
+            """INSERT INTO chat_messages (paper_id, role, content, created_at, sources)
+               VALUES (?, ?, ?, ?, ?)""",
+            (paper_id, role, content, created_at, json.dumps(sources or [])),
         )
 
 
 def list_messages(paper_id: str):
     with _connect() as conn:
         rows = conn.execute(
-            "SELECT role, content, created_at FROM chat_messages WHERE paper_id = ? ORDER BY id ASC",
+            "SELECT role, content, created_at, sources FROM chat_messages WHERE paper_id = ? ORDER BY id ASC",
             (paper_id,),
         ).fetchall()
-        return [dict(r) for r in rows]
+        messages = []
+        for row in rows:
+            message = dict(row)
+            message["sources"] = json.loads(message["sources"])
+            messages.append(message)
+        return messages
 
 
 def clear_messages(paper_id: str):

@@ -1,3 +1,4 @@
+import os
 import uuid
 from datetime import datetime, timezone
 from urllib.request import urlopen
@@ -5,6 +6,7 @@ from urllib.error import URLError
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 import db
@@ -56,20 +58,22 @@ async def upload_paper(file: UploadFile = File(...)):
     paper_id = uuid.uuid4().hex
 
     try:
+        pdf_processor.store_pdf(file_bytes, paper_id)
         summary = pdf_processor.process_pdf(file_bytes, file.filename, paper_id)
+        uploaded_at = datetime.now(timezone.utc).isoformat()
+        db.insert_paper(
+            paper_id=paper_id,
+            filename=file.filename,
+            title=summary["title"],
+            author=summary["author"],
+            num_chunks=summary["num_chunks"],
+            num_pages=summary["num_pages"],
+            uploaded_at=uploaded_at,
+        )
     except Exception as e:
+        pdf_processor.delete_pdf(paper_id)
+        pdf_processor.delete_vectorstore(paper_id)
         raise HTTPException(status_code=500, detail=f"Failed to process PDF: {e}")
-
-    uploaded_at = datetime.now(timezone.utc).isoformat()
-    db.insert_paper(
-        paper_id=paper_id,
-        filename=file.filename,
-        title=summary["title"],
-        author=summary["author"],
-        num_chunks=summary["num_chunks"],
-        num_pages=summary["num_pages"],
-        uploaded_at=uploaded_at,
-    )
 
     return db.get_paper(paper_id)
 
@@ -80,8 +84,23 @@ def delete_paper(paper_id: str):
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found.")
     pdf_processor.delete_vectorstore(paper_id)
+    pdf_processor.delete_pdf(paper_id)
     db.delete_paper(paper_id)
     return {"deleted": paper_id}
+
+
+@app.get("/api/papers/{paper_id}/file")
+def get_paper_file(paper_id: str):
+    if not db.get_paper(paper_id):
+        raise HTTPException(status_code=404, detail="Paper not found.")
+    pdf_path = pdf_processor.get_pdf_path(paper_id)
+    if not os.path.isfile(pdf_path):
+        raise HTTPException(status_code=404, detail="The original PDF is unavailable.")
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "inline"},
+    )
 
 
 @app.get("/api/papers/{paper_id}/messages")
@@ -123,6 +142,7 @@ def chat(req: ChatRequest):
         "search_query": "",
         "context": "",
         "answer": "",
+        "sources": [],
     }
     try:
         output = graph.invoke(inputs)
@@ -131,6 +151,7 @@ def chat(req: ChatRequest):
 
     now = datetime.now(timezone.utc).isoformat()
     db.insert_message(req.paper_id, "user", req.question, now)
-    db.insert_message(req.paper_id, "assistant", output["answer"], now)
+    sources = output.get("sources", [])
+    db.insert_message(req.paper_id, "assistant", output["answer"], now, sources)
 
-    return {"answer": output["answer"]}
+    return {"answer": output["answer"], "sources": sources}
