@@ -43,7 +43,10 @@ def health():
 
 @app.get("/api/papers")
 def list_papers():
-    return db.list_papers()
+    return [
+        {**paper, "file_available": os.path.isfile(pdf_processor.get_pdf_path(paper["id"]))}
+        for paper in db.list_papers()
+    ]
 
 
 @app.post("/api/papers/upload")
@@ -75,7 +78,8 @@ async def upload_paper(file: UploadFile = File(...)):
         pdf_processor.delete_vectorstore(paper_id)
         raise HTTPException(status_code=500, detail=f"Failed to process PDF: {e}")
 
-    return db.get_paper(paper_id)
+    paper = db.get_paper(paper_id)
+    return {**paper, "file_available": True}
 
 
 @app.delete("/api/papers/{paper_id}")

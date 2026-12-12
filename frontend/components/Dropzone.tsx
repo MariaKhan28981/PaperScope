@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { UploadCloud, Loader2, FileWarning } from "lucide-react";
 import { uploadPaper } from "@/lib/api";
 import { Paper } from "@/lib/types";
 
@@ -51,10 +50,8 @@ export default function Dropzone({ onUploaded }: { onUploaded: (paper: Paper) =>
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
       }}
-      className={`group flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 ${
-        dragging
-          ? "border-amber-400 bg-amber-400/5 scale-[1.01]"
-          : "border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70"
+      className={`flex min-h-[190px] cursor-pointer flex-col items-start justify-center gap-3 border border-dashed p-6 text-left ${
+        dragging ? "border-accent bg-surface" : "border-line bg-surface"
       }`}
     >
       <input
@@ -67,35 +64,25 @@ export default function Dropzone({ onUploaded }: { onUploaded: (paper: Paper) =>
 
       {busy ? (
         <>
-          <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
-          <p className="text-sm font-medium text-slate-200">Indexing your paper…</p>
-          <p className="max-w-[28ch] text-xs text-slate-500">
+          <p className="text-sm font-medium text-ink">Indexing your paper…</p>
+          <p className="max-w-[28ch] text-xs leading-5 text-muted">
             Extracting text, chunking, and embedding. This can take a minute on first run.
           </p>
         </>
       ) : (
         <>
-          <div
-            className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors ${
-              dragging ? "bg-amber-400/15" : "bg-slate-800 group-hover:bg-slate-700"
-            }`}
-          >
-            <UploadCloud
-              className={`h-7 w-7 transition-colors ${
-                dragging ? "text-amber-400" : "text-slate-400 group-hover:text-slate-200"
-              }`}
-            />
-          </div>
-          <p className="text-sm font-semibold text-slate-100">Upload Research Paper</p>
-          <p className="max-w-[30ch] text-xs text-slate-500">
-            Drag &amp; drop a PDF here, or click to browse
+          <p className="font-serif text-lg text-ink">Add a paper</p>
+          <p className="max-w-[30ch] text-sm leading-5 text-muted">
+            Drop a PDF here or select a file to index it in your library.
           </p>
+          <span className="border border-line px-3 py-2 text-xs font-medium text-ink">
+            Choose PDF
+          </span>
         </>
       )}
 
       {error && (
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-red-400">
-          <FileWarning className="h-3.5 w-3.5" />
+        <p className="mt-1 text-xs text-ink" role="alert">
           {error}
         </p>
       )}

@@ -45,7 +45,7 @@ export default function Modal({ open, onClose, children, labelledBy }: ModalProp
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm animate-fade-in"
+        className="absolute inset-0 bg-ink/50"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -55,7 +55,7 @@ export default function Modal({ open, onClose, children, labelledBy }: ModalProp
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className="relative w-full max-w-sm animate-pop-in rounded-xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-black/50 focus:outline-none"
+        className="relative w-full max-w-sm border border-line bg-surface p-6 focus:outline-none"
       >
         {children}
       </div>

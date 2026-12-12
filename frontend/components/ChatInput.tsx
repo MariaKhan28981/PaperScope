@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowUp } from "lucide-react";
 
 const MAX_HEIGHT_PX = 160;
 
@@ -28,7 +27,7 @@ export default function ChatInput({
   }, [value]);
 
   return (
-    <div className="flex items-end gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-2 shadow-lg shadow-black/20 focus-within:border-amber-400/40">
+    <div className="flex items-end gap-2 border border-line bg-surface p-2 focus-within:border-accent">
       <textarea
         ref={textareaRef}
         value={value}
@@ -43,15 +42,15 @@ export default function ChatInput({
         }}
         rows={1}
         placeholder="Ask something about this paper…"
-        className="max-h-40 flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus:outline-none"
+        className="max-h-40 flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:outline-none"
       />
       <button
         onClick={onSend}
         disabled={disabled || !value.trim()}
         aria-label="Send message"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950 transition-all hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-600"
+        className="shrink-0 bg-accent px-4 py-2 text-sm font-medium text-surface disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
       >
-        <ArrowUp className="h-4 w-4" />
+        Ask
       </button>
     </div>
   );

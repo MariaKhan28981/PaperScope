@@ -1,4 +1,4 @@
-import { Paper, ChatMessage } from "./types";
+import { Paper, ChatMessage, PaperSource } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -43,14 +43,20 @@ export async function deletePaper(paperId: string): Promise<void> {
   await handle(res);
 }
 
-export async function askQuestion(paperId: string, question: string): Promise<string> {
+export async function askQuestion(
+  paperId: string,
+  question: string
+): Promise<{ answer: string; sources: PaperSource[] }> {
   const res = await fetch(`${API_URL}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paper_id: paperId, question }),
   });
-  const data = await handle<{ answer: string }>(res);
-  return data.answer;
+  return handle<{ answer: string; sources: PaperSource[] }>(res);
+}
+
+export function paperFileUrl(paperId: string): string {
+  return `${API_URL}/api/papers/${paperId}/file`;
 }
 
 export async function fetchMessages(paperId: string): Promise<ChatMessage[]> {

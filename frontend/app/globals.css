@@ -3,27 +3,20 @@
 @tailwind utilities;
 
 * {
-  scrollbar-color: #334155 #0f172a;
+  scrollbar-color: #a7a194 #e9e6de;
   scrollbar-width: thin;
 }
 
 ::selection {
-  background: rgba(251, 191, 36, 0.35);
-  color: #fef3c7;
+  background: #d7c49f;
+  color: #252720;
 }
 
 :focus-visible {
-  outline: 2px solid #fbbf24;
+  outline: 2px solid #8a5107;
   outline-offset: 2px;
 }
 
 textarea {
   field-sizing: content;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-  }
 }

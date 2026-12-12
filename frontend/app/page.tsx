@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, SearchX } from "lucide-react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import SearchBar from "@/components/SearchBar";
@@ -10,12 +9,16 @@ import Dropzone from "@/components/Dropzone";
 import { deletePaper, fetchPapers } from "@/lib/api";
 import { Paper } from "@/lib/types";
 
+type SortMode = "recent" | "title" | "author";
+
 export default function LibraryPage() {
   // Same data + handlers as before: fetch on mount, optimistic delete.
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortMode>("recent");
+  const [view, setView] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
     fetchPapers()
@@ -39,48 +42,91 @@ export default function LibraryPage() {
   // already been fetched.
   const filteredPapers = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return papers;
-    return papers.filter(
-      (p) => p.title.toLowerCase().includes(q) || p.author.toLowerCase().includes(q)
+    const filtered = papers.filter(
+      (paper) =>
+        !q ||
+        paper.title.toLowerCase().includes(q) ||
+        paper.author.toLowerCase().includes(q)
     );
-  }, [papers, query]);
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "title") return a.title.localeCompare(b.title);
+      if (sortBy === "author") return a.author.localeCompare(b.author);
+      return b.uploaded_at.localeCompare(a.uploaded_at);
+    });
+  }, [papers, query, sortBy]);
 
   return (
     <div className="min-h-screen">
       <Header />
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-5 py-8 md:px-8">
         <Hero papers={papers} />
 
         {error && (
-          <p className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <p className="mb-6 border border-line bg-surface p-3 text-sm text-ink" role="alert">
             {error}
           </p>
         )}
 
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading your library…
-          </div>
+          <p className="text-sm text-muted">Loading your library…</p>
         ) : (
           <>
-            {papers.length > 0 && (
-              <div className="mb-6 max-w-md">
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="w-full sm:max-w-sm">
                 <SearchBar value={query} onChange={setQuery} />
               </div>
-            )}
+              <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+                <label className="flex items-center gap-2 text-xs text-muted">
+                  Sort
+                  <select
+                    value={sortBy}
+                    onChange={(event) => setSortBy(event.target.value as SortMode)}
+                    className="border border-line bg-surface px-2 py-2 text-xs text-ink"
+                  >
+                    <option value="recent">Recently added</option>
+                    <option value="title">Title</option>
+                    <option value="author">Author</option>
+                  </select>
+                </label>
+                <div className="flex border border-line" role="group" aria-label="Library view">
+                  {(["grid", "list"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setView(option)}
+                      aria-pressed={view === option}
+                      className={`px-3 py-2 text-xs capitalize ${
+                        view === option ? "bg-surface-muted text-ink" : "bg-surface text-muted"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <Dropzone onUploaded={(p) => setPapers((prev) => [p, ...prev])} />
+            <div
+              className={
+                view === "grid"
+                  ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                  : "flex flex-col gap-2"
+              }
+            >
+              <Dropzone onUploaded={(paper) => setPapers((prev) => [paper, ...prev])} />
               {filteredPapers.map((paper) => (
-                <PaperCard key={paper.id} paper={paper} onDelete={handleDelete} />
+                <PaperCard
+                  key={paper.id}
+                  paper={paper}
+                  onDelete={handleDelete}
+                  view={view}
+                />
               ))}
             </div>
 
             {papers.length > 0 && filteredPapers.length === 0 && (
-              <div className="mt-8 flex flex-col items-center gap-2 text-center text-slate-500">
-                <SearchX className="h-6 w-6" />
-                <p className="text-sm">No papers match "{query}".</p>
+              <div className="mt-8 border border-line bg-surface p-5 text-sm text-muted">
+                No papers match “{query}”.
               </div>
             )}
           </>

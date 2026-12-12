@@ -1,9 +1,9 @@
 "use client";
 
 const SUGGESTIONS = [
-  { emoji: "⚡", label: "Summarize methodology" },
-  { emoji: "⚠️", label: "List key limitations" },
-  { emoji: "📊", label: "Key experimental findings" },
+  "Summarize the methodology",
+  "List the key limitations",
+  "What are the main experimental findings?",
 ] as const;
 
 export default function QuickActions({
@@ -14,16 +14,15 @@ export default function QuickActions({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {SUGGESTIONS.map((s) => (
+    <div className="flex flex-wrap gap-x-4 gap-y-2">
+      {SUGGESTIONS.map((suggestion) => (
         <button
-          key={s.label}
-          onClick={() => onSelect(s.label)}
+          key={suggestion}
+          onClick={() => onSelect(suggestion)}
           disabled={disabled}
-          className="flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 disabled:opacity-40"
+          className="border-b border-line py-1 text-xs text-muted disabled:opacity-50"
         >
-          <span>{s.emoji}</span>
-          {s.label}
+          {suggestion}
         </button>
       ))}
     </div>

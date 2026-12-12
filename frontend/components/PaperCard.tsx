@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { FileText, Layers, Calendar, Trash2 } from "lucide-react";
 import { Paper } from "@/lib/types";
 
 function formatDate(iso: string) {
@@ -12,58 +11,51 @@ function formatDate(iso: string) {
 export default function PaperCard({
   paper,
   onDelete,
+  view,
 }: {
   paper: Paper;
   onDelete: (id: string) => void;
+  view: "grid" | "list";
 }) {
   return (
-    <div className="group relative rounded-2xl bg-gradient-to-b from-slate-800 to-slate-800/40 p-px transition-all duration-200 hover:from-amber-400/40 hover:to-slate-800/40">
-      <div className="flex h-full flex-col justify-between rounded-2xl bg-slate-900 p-5 transition-colors">
-        <Link href={`/chat/${paper.id}`} className="flex flex-1 flex-col gap-3">
-          <div className="flex items-start justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-amber-400/80 transition-colors group-hover:bg-amber-400/10">
-              <FileText className="h-[18px] w-[18px]" />
-            </div>
-          </div>
-
-          <h3 className="line-clamp-3 text-[15px] font-semibold leading-snug text-slate-100">
+    <article
+      className={`flex min-w-0 flex-col justify-between border border-line bg-surface ${
+        view === "grid" ? "min-h-[190px] p-5" : "gap-3 px-4 py-4 sm:flex-row sm:items-center"
+      }`}
+    >
+      <Link
+        href={`/chat/${paper.id}`}
+        className={`flex min-w-0 flex-1 flex-col ${
+          view === "grid" ? "gap-2" : "gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+        }`}
+      >
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 font-serif text-lg leading-snug text-ink">
             {paper.title}
           </h3>
-
           {paper.author && (
-            <p className="line-clamp-1 text-xs text-slate-500">{paper.author}</p>
+            <p className="mt-1 line-clamp-1 text-sm text-muted">{paper.author}</p>
           )}
-
-          <div className="mt-auto flex items-center gap-3 pt-3 text-xs text-slate-500">
-            <span className="flex items-center gap-1">
-              <FileText className="h-3.5 w-3.5" />
-              {paper.num_pages}p
-            </span>
-            <span className="flex items-center gap-1">
-              <Layers className="h-3.5 w-3.5" />
-              {paper.num_chunks} chunks
-            </span>
-          </div>
-        </Link>
-
-        <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3">
-          <span className="flex items-center gap-1 text-[11px] text-slate-600">
-            <Calendar className="h-3 w-3" />
-            {formatDate(paper.uploaded_at)}
-          </span>
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              onDelete(paper.id);
-            }}
-            aria-label={`Remove ${paper.title}`}
-            className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            Remove
-          </button>
         </div>
+        <div
+          className={`flex shrink-0 gap-4 text-xs text-muted ${
+            view === "grid" ? "mt-auto pt-3" : "mt-2 sm:mt-0"
+          }`}
+        >
+          <span>{paper.num_pages} pages</span>
+          <span>{formatDate(paper.uploaded_at)}</span>
+        </div>
+      </Link>
+      <div className={`${view === "grid" ? "mt-3 border-t border-line pt-3" : ""}`}>
+        <button
+          type="button"
+          onClick={() => onDelete(paper.id)}
+          aria-label={`Remove ${paper.title}`}
+          className="text-xs text-muted underline underline-offset-4"
+        >
+          Remove
+        </button>
       </div>
-    </div>
+    </article>
   );
 }
