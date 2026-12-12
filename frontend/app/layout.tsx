@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,7 +22,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
-      <body className="bg-canvas text-ink font-sans antialiased">{children}</body>
+      <body className="bg-canvas text-ink font-sans antialiased">
+        {children}
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            classNames: {
+              toast: "border border-line bg-surface text-ink",
+              description: "text-muted",
+            },
+          }}
+        />
+      </body>
     </html>
   );
 }

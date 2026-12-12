@@ -45,6 +45,14 @@ export default function ChatPage() {
   }, [paperId]);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem("lastPaperId", paperId);
+    } catch (cause) {
+      console.warn("Could not save the last opened paper to local storage.", cause);
+    }
+  }, [paperId]);
+
+  useEffect(() => {
     const container = messagesContainerRef.current;
     if (shouldAutoScrollRef.current && container) {
       container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
