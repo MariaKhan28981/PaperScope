@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Paper } from "@/lib/types";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -42,6 +42,7 @@ export default function PaperCard({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <article
@@ -79,6 +80,7 @@ export default function PaperCard({
 
       <div className="absolute right-2 top-2 z-10">
         <button
+          ref={menuButtonRef}
           type="button"
           aria-label={`More options for ${paper.title}`}
           aria-expanded={menuOpen}
@@ -112,6 +114,7 @@ export default function PaperCard({
         title="Remove this paper?"
         description={`“${paper.title}” and its conversation will be removed from your library.`}
         confirmLabel="Remove paper"
+        returnFocusRef={menuButtonRef}
         onConfirm={() => {
           setConfirmOpen(false);
           onDelete(paper.id);

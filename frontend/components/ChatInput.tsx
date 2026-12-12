@@ -45,6 +45,7 @@ export default function ChatInput({
         className="max-h-[120px] flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:outline-none"
       />
       <button
+        type="button"
         onClick={onSend}
         disabled={disabled || !value.trim()}
         aria-label="Send message"

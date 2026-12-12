@@ -1,0 +1,8 @@
+venv/
+node_modules/
+.next/
+chroma_db/
+uploads/
+papers/
+papers_catalog.db
+.env.local
