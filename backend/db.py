@@ -10,7 +10,7 @@ import sqlite3
 import os
 import json
 from contextlib import contextmanager
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "papers_catalog.db")
 
@@ -101,7 +101,7 @@ def insert_message(
     role: str,
     content: str,
     created_at: str,
-    sources: Optional[List[Dict[str, Any]]] = None,
+    sources: Optional[List[int]] = None,
 ):
     with _connect() as conn:
         conn.execute(
@@ -109,6 +109,25 @@ def insert_message(
                VALUES (?, ?, ?, ?, ?)""",
             (paper_id, role, content, created_at, json.dumps(sources or [])),
         )
+
+
+def _source_pages(sources_json: str) -> List[int]:
+    sources = json.loads(sources_json)
+    if not isinstance(sources, list):
+        return []
+
+    pages = set()
+    for source in sources:
+        page = source.get("page") if isinstance(source, dict) else source
+        if isinstance(page, bool):
+            continue
+        try:
+            page_number = int(page)
+        except (TypeError, ValueError):
+            continue
+        if page_number > 0:
+            pages.add(page_number)
+    return sorted(pages)
 
 
 def list_messages(paper_id: str):
@@ -120,7 +139,7 @@ def list_messages(paper_id: str):
         messages = []
         for row in rows:
             message = dict(row)
-            message["sources"] = json.loads(message["sources"])
+            message["sources"] = _source_pages(message["sources"])
             messages.append(message)
         return messages
 

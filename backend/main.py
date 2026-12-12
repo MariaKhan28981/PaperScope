@@ -1,6 +1,7 @@
 import os
 import uuid
 from datetime import datetime, timezone
+from typing import List
 from urllib.request import urlopen
 from urllib.error import URLError
 
@@ -17,7 +18,7 @@ app = FastAPI(title="PaperScope AI API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -29,6 +30,11 @@ db.init_db()
 class ChatRequest(BaseModel):
     paper_id: str
     question: str
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    sources: List[int]
 
 
 @app.get("/api/health")
@@ -124,8 +130,8 @@ def clear_messages(paper_id: str):
     return {"cleared": paper_id}
 
 
-@app.post("/api/chat")
-def chat(req: ChatRequest):
+@app.post("/api/chat", response_model=ChatResponse)
+def chat(req: ChatRequest) -> ChatResponse:
     paper = db.get_paper(req.paper_id)
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found.")
@@ -155,7 +161,7 @@ def chat(req: ChatRequest):
 
     now = datetime.now(timezone.utc).isoformat()
     db.insert_message(req.paper_id, "user", req.question, now)
-    sources = output.get("sources", [])
+    sources = sorted(set(output.get("sources", [])))
     db.insert_message(req.paper_id, "assistant", output["answer"], now, sources)
 
-    return {"answer": output["answer"], "sources": sources}
+    return ChatResponse(answer=output["answer"], sources=sources)

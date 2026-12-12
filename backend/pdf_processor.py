@@ -8,18 +8,16 @@ paper-specific collection name, so a paper only needs to be indexed once
 and survives backend restarts -- that's what makes a "library" possible.
 """
 import os
-import json
+import re
 import fitz  # PyMuPDF
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
-from langchain_ollama import ChatOllama
 
 CHROMA_DIR = os.path.join(os.path.dirname(__file__), "chroma_db")
 PAPER_FILES_DIR = os.path.join(os.path.dirname(__file__), "papers")
 EMBED_MODEL = "nomic-embed-text"
-METADATA_MODEL = "llama3.2"
 
 
 def store_pdf(file_bytes: bytes, paper_id: str) -> str:
@@ -40,50 +38,60 @@ def delete_pdf(paper_id: str):
         os.remove(path)
 
 
-def _extract_metadata_from_cover_page(filename: str, cover_page_text: str) -> dict:
-    """Use the first page to recover title and authors when PDF metadata is missing."""
-    first_line = next(
-        (line.strip() for line in cover_page_text.splitlines() if line.strip()),
-        os.path.splitext(filename)[0],
+def _clean_author(author: str) -> str:
+    without_emails = re.sub(
+        r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
+        "",
+        author,
+        flags=re.IGNORECASE,
     )
+    without_empty_brackets = re.sub(r"<\s*>|\(\s*\)", "", without_emails)
+    normalized_separators = re.sub(r"\s*([,;|])\s*", r"\1 ", without_empty_brackets)
+    return re.sub(r"\s+", " ", normalized_separators).strip(" \t,;|")
 
-    fallback = {
-        "title": first_line[:200],
-        "author": "",
-    }
-    if not cover_page_text.strip():
-        return fallback
 
-    prompt = f"""Read the first page text of a research paper and extract its title and authors.
-Return only valid JSON with this exact shape:
-{{"title":"...", "author":"..."}}
+def _extract_title_from_page(page, filename: str) -> str:
+    text_lines = []
+    font_lines = []
+    page_data = page.get_text("dict", sort=True)
 
-- title: the full paper title, not a journal name, section label, conference name, or filename
-- author: the author names separated by commas; use an empty string if no authors are visible
-- Do not add explanations or markdown
+    for block in page_data.get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            spans = [
+                span
+                for span in line.get("spans", [])
+                if str(span.get("text", "")).strip()
+            ]
+            if not spans:
+                continue
+            text = "".join(str(span.get("text", "")) for span in spans).strip()
+            if not text:
+                continue
+            text_lines.append(text)
+            font_sizes = [float(span.get("size", 0)) for span in spans]
+            font_lines.append((text, max(font_sizes)))
 
-First page text:
-{cover_page_text[:6000]}
-"""
+    if font_lines:
+        largest_font = max(size for _, size in font_lines)
+        largest_text = " ".join(
+            text for text, size in font_lines if largest_font - size <= 0.5
+        ).strip()
+        if largest_text:
+            return largest_text[:200]
 
-    try:
-        response = ChatOllama(model=METADATA_MODEL, temperature=0.0).invoke(prompt)
-        raw = response.content.strip()
-        if raw.startswith("```"):
-            raw = raw.strip("`")
-            if raw.lower().startswith("json"):
-                raw = raw[4:].strip()
-        extracted = json.loads(raw)
-        title = str(extracted.get("title", "")).strip()
-        author = str(extracted.get("author", "")).strip()
-        if title:
-            fallback["title"] = title[:200]
-        if author:
-            fallback["author"] = author[:500]
-    except Exception:
-        pass
-
-    return fallback
+    first_line = next(
+        (
+            line.strip()
+            for line in page.get_text("text", sort=True).splitlines()
+            if line.strip()
+        ),
+        "",
+    )
+    if not first_line and text_lines:
+        first_line = text_lines[0]
+    return (first_line or os.path.splitext(filename)[0])[:200]
 
 
 def process_pdf(file_bytes: bytes, filename: str, paper_id: str) -> dict:
@@ -93,8 +101,6 @@ def process_pdf(file_bytes: bytes, filename: str, paper_id: str) -> dict:
     """
     doc = fitz.open(stream=file_bytes, filetype="pdf")
     documents = []
-    cover_page_text = ""
-
     for page_num, page in enumerate(doc):
         # sort=True reorders text blocks top-to-bottom / left-to-right,
         # which matters a lot for 2-column IEEE/ACM-style papers -- without
@@ -102,8 +108,6 @@ def process_pdf(file_bytes: bytes, filename: str, paper_id: str) -> dict:
         # both columns of body text.
         text = page.get_text("text", sort=True)
         if text.strip():
-            if page_num == 0:
-                cover_page_text = text
             documents.append(
                 Document(
                     page_content=text,
@@ -121,15 +125,14 @@ def process_pdf(file_bytes: bytes, filename: str, paper_id: str) -> dict:
     # than anything reconstructed from messy extracted text, when present.
     pdf_meta = doc.metadata or {}
     title = (pdf_meta.get("title") or "").strip()
-    author = (pdf_meta.get("author") or "").strip()
+    author = _clean_author(str(pdf_meta.get("author") or ""))
+    if not title:
+        title = (
+            _extract_title_from_page(doc[0], filename)
+            if num_pages
+            else os.path.splitext(filename)[0]
+        )
     doc.close()
-
-    if not title or not author:
-        inferred = _extract_metadata_from_cover_page(filename, cover_page_text)
-        if not title:
-            title = inferred["title"]
-        if not author:
-            author = inferred["author"]
 
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     chunks = text_splitter.split_documents(documents)

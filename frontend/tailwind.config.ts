@@ -21,7 +21,7 @@ const config: Config = {
         danger: "#B4412F",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Arial", "sans-serif"],
+        sans: ["var(--font-inter)", "sans-serif"],
         serif: ["var(--font-source-serif-4)", "Georgia", "serif"],
       },
     },

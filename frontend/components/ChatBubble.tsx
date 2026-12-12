@@ -34,6 +34,7 @@ export default function ChatBubble({
   }
 
   const sources = message.sources ?? [];
+  const sourcePages = [...new Set(sources)].sort((a, b) => a - b);
   return (
     <div className="flex justify-start">
       <div className="group relative max-w-[85%] bg-sunken p-3 text-sm leading-6 text-ink">
@@ -48,18 +49,18 @@ export default function ChatBubble({
         <div className="prose prose-sm max-w-none pr-10 prose-headings:font-serif prose-headings:text-ink prose-p:text-ink prose-li:text-ink prose-strong:text-ink prose-a:text-accent prose-code:text-ink">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
         </div>
-        {sources.length > 0 && (
+        {sourcePages.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="text-muted">Sources</span>
-            {sources.map((source) => (
+            {sourcePages.map((page) => (
               <button
-                key={`${source.source}-${source.page}`}
+                key={page}
                 type="button"
-                onClick={() => onSelectPage(source.page)}
+                onClick={() => onSelectPage(page)}
                 className="rounded bg-mark px-2 py-0.5 text-xs text-ink"
-                aria-label={`Open page ${source.page} in the paper`}
+                aria-label={`Open page ${page} in the paper`}
               >
-                p. {source.page}
+                p. {page}
               </button>
             ))}
           </div>

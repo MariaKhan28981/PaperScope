@@ -9,13 +9,16 @@ export interface Paper {
   file_available?: boolean;
 }
 
-export interface ChatMessage {
+export interface Message {
   role: "user" | "assistant";
   content: string;
-  sources?: PaperSource[];
+  sources?: number[];
+  created_at?: string;
 }
 
-export interface PaperSource {
-  page: number;
-  source: string;
+export type ChatMessage = Message;
+
+export interface ChatResponse {
+  answer: string;
+  sources: number[];
 }
