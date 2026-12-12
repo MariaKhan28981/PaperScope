@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { ChatMessage } from "@/lib/types";
 
 export default function ChatBubble({
@@ -7,10 +12,21 @@ export default function ChatBubble({
   message: ChatMessage;
   onSelectPage: (page: number) => void;
 }) {
+  const [copyLabel, setCopyLabel] = useState("Copy");
+
+  async function copyAnswer() {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopyLabel("Copied");
+    } catch {
+      setCopyLabel("Copy unavailable");
+    }
+  }
+
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] border border-line bg-sunken px-4 py-3 text-sm leading-6 text-ink">
+        <div className="max-w-[85%] bg-accent px-4 py-3 text-sm leading-6 text-surface">
           {message.content}
         </div>
       </div>
@@ -18,41 +34,29 @@ export default function ChatBubble({
   }
 
   const sources = message.sources ?? [];
-  const sourcePages = new Set(sources.map((source) => source.page));
-  const contentParts = message.content.split(/(\[p\.\s*\d+\])/gi);
-  const citations = contentParts.map((part, index) => {
-    const match = part.match(/^\[p\.\s*(\d+)\]$/i);
-    if (!match) return <span key={index}>{part}</span>;
-
-    const page = Number(match[1]);
-    if (!sourcePages.has(page)) return <span key={index}>{part}</span>;
-
-    return (
-      <button
-        key={index}
-        type="button"
-        onClick={() => onSelectPage(page)}
-        className="mx-0.5 inline border-b border-accent font-medium text-accent"
-        aria-label={`Open page ${page} in the paper`}
-      >
-        p. {page}
-      </button>
-    );
-  });
-
   return (
     <div className="flex justify-start">
-      <div className="w-full max-w-[95%] text-sm leading-6 text-ink">
-        <p className="whitespace-pre-wrap">{citations}</p>
+      <div className="group relative max-w-[85%] bg-sunken p-3 text-sm leading-6 text-ink">
+        <button
+          type="button"
+          onClick={copyAnswer}
+          aria-label="Copy assistant answer"
+          className="absolute right-2 top-2 text-xs text-muted opacity-0 group-hover:opacity-100 focus:opacity-100"
+        >
+          {copyLabel}
+        </button>
+        <div className="prose prose-sm max-w-none pr-10 prose-headings:font-serif prose-headings:text-ink prose-p:text-ink prose-li:text-ink prose-strong:text-ink prose-a:text-accent prose-code:text-ink">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+        </div>
         {sources.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="text-muted">Sources</span>
             {sources.map((source) => (
               <button
                 key={`${source.source}-${source.page}`}
                 type="button"
                 onClick={() => onSelectPage(source.page)}
-                className="border border-line bg-surface px-2 py-1 text-accent"
+                className="rounded bg-mark px-2 py-0.5 text-xs text-ink"
                 aria-label={`Open page ${source.page} in the paper`}
               >
                 p. {source.page}

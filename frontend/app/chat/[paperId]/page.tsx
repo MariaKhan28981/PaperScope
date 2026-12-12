@@ -8,6 +8,7 @@ import ChatBubble from "@/components/ChatBubble";
 import AgentLoader from "@/components/AgentLoader";
 import QuickActions from "@/components/QuickActions";
 import ChatInput from "@/components/ChatInput";
+import PdfViewer from "@/components/PdfViewer";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import {
   askQuestion,
@@ -28,9 +29,12 @@ export default function ChatPage() {
   const [clearing, setClearing] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [retryQuestion, setRetryQuestion] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [mobilePanel, setMobilePanel] = useState<"paper" | "chat">("chat");
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const shouldAutoScrollRef = useRef(true);
 
   useEffect(() => {
     fetchPaper(paperId).then(setPaper).catch((e) => setError(e.message));
@@ -41,7 +45,10 @@ export default function ChatPage() {
   }, [paperId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = messagesContainerRef.current;
+    if (shouldAutoScrollRef.current && container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, thinking]);
 
   async function handleSend(override?: string) {
@@ -53,6 +60,8 @@ export default function ChatPage() {
     setInput("");
     setThinking(true);
     setError(null);
+    setChatError(null);
+    setRetryQuestion(null);
 
     try {
       const response = await askQuestion(paperId, question);
@@ -61,15 +70,31 @@ export default function ChatPage() {
         { role: "assistant", content: response.answer, sources: response.sources },
       ]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong answering that.");
+      setMessages((current) => {
+        const lastMessage = current[current.length - 1];
+        return lastMessage?.role === "user" && lastMessage.content === question
+          ? current.slice(0, -1)
+          : current;
+      });
+      setRetryQuestion(question);
+      setChatError(e instanceof Error ? e.message : "Something went wrong answering that.");
     } finally {
       setThinking(false);
     }
   }
 
+  function handleMessagesScroll() {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    shouldAutoScrollRef.current =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 120;
+  }
+
   async function handleClearConfirmed() {
     setClearing(true);
     setError(null);
+    setChatError(null);
+    setRetryQuestion(null);
     try {
       await clearMessages(paperId);
       setMessages([]);
@@ -87,38 +112,50 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-canvas">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-canvas">
       <Header />
-      <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col px-4 md:px-8">
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line py-4">
-          <div className="min-w-0">
-            <Link href="/" className="text-xs text-muted underline underline-offset-4">
-              Library
-            </Link>
-            <h1 className="mt-2 line-clamp-2 font-serif text-xl leading-tight text-ink md:text-2xl">
-              {paper?.title ?? "Loading paper…"}
-            </h1>
-            {paper?.author && <p className="mt-1 text-sm text-muted">{paper.author}</p>}
-          </div>
+      <main className="flex min-h-0 flex-1 flex-col">
+        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
+          <Link href="/" className="shrink-0 text-sm text-accent">
+            ← Library
+          </Link>
+          <span className="h-5 border-l border-line" aria-hidden="true" />
+          <h1
+            title={paper?.title ?? undefined}
+            className="min-w-0 flex-1 truncate font-serif text-base text-ink"
+          >
+            {paper?.title ?? "Loading paper…"}
+          </h1>
+          {paper?.author && (
+            <span className="hidden max-w-48 truncate text-xs text-muted sm:inline">
+              {paper.author}
+            </span>
+          )}
+          {paper && (
+            <span className="shrink-0 rounded bg-sunken px-2 py-1 text-xs text-muted">
+              {paper.num_pages} pages
+            </span>
+          )}
           {messages.length > 0 && (
             <button
               type="button"
+              disabled={thinking || clearing}
               onClick={() => setConfirmOpen(true)}
-              className="mt-5 shrink-0 border border-line px-3 py-2 text-xs text-ink"
+              className="shrink-0 px-2 py-1 text-xs text-danger disabled:opacity-50"
             >
-              Clear history
+              Clear
             </button>
           )}
         </div>
 
-        <div className="flex shrink-0 border-b border-line md:hidden">
+        <div className="flex h-10 shrink-0 border-b border-line md:hidden">
           {(["paper", "chat"] as const).map((panel) => (
             <button
               key={panel}
               type="button"
               onClick={() => setMobilePanel(panel)}
               aria-pressed={mobilePanel === panel}
-              className={`flex-1 border-b-2 py-3 text-sm capitalize ${
+              className={`flex-1 border-b-2 text-sm capitalize ${
                 mobilePanel === panel ? "border-accent text-ink" : "border-transparent text-muted"
               }`}
             >
@@ -127,19 +164,11 @@ export default function ChatPage() {
           ))}
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-2 md:gap-6 md:py-5">
+        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <section
             aria-label="Paper viewer"
-            className={`${mobilePanel === "paper" ? "flex" : "hidden"} min-h-0 flex-col md:flex`}
+            className={`${mobilePanel === "paper" ? "flex" : "hidden"} min-h-0 flex-col border-r border-line bg-sunken md:flex`}
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-line py-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-                Paper
-              </h2>
-              <span className="text-xs text-muted">
-                {paper ? `${paper.num_pages} pages` : ""}
-              </span>
-            </div>
             {paper?.file_available === false ? (
               <div className="flex flex-1 items-center justify-center bg-sunken p-6">
                 <p className="max-w-sm text-center text-sm leading-6 text-muted">
@@ -148,11 +177,10 @@ export default function ChatPage() {
                 </p>
               </div>
             ) : paper ? (
-              <iframe
-                key={`${paper.id}-${currentPage}`}
-                title={`PDF viewer for ${paper.title}`}
-                src={`${paperFileUrl(paper.id)}#page=${currentPage}`}
-                className="min-h-0 flex-1 bg-sunken"
+              <PdfViewer
+                fileUrl={paperFileUrl(paper.id)}
+                page={currentPage}
+                onPageChange={setCurrentPage}
               />
             ) : (
               <div className="flex flex-1 items-center justify-center text-sm text-muted">
@@ -163,23 +191,21 @@ export default function ChatPage() {
 
           <section
             aria-label="Paper conversation"
-            className={`${mobilePanel === "chat" ? "flex" : "hidden"} min-h-0 flex-col md:flex`}
+            className={`${mobilePanel === "chat" ? "flex" : "hidden"} min-h-0 flex-col bg-surface md:flex`}
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-line py-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-                Conversation
-              </h2>
-              <span className="text-xs text-muted">Answers linked to the paper</span>
-            </div>
-
-            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto py-5">
+            <div
+              ref={messagesContainerRef}
+              onScroll={handleMessagesScroll}
+              className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3"
+              aria-live="polite"
+            >
               {!historyLoaded && <p className="text-sm text-muted">Loading conversation…</p>}
               {historyLoaded && messages.length === 0 && (
-                <div className="max-w-sm py-8">
-                  <p className="font-serif text-lg text-ink">Ask the paper a question</p>
-                  <p className="mt-2 text-sm leading-6 text-muted">
-                    Ask about its methods, findings, or limitations. Page citations open the
-                    corresponding page in the reader.
+                <div className="max-w-sm">
+                  <h2 className="font-serif text-lg text-ink">{paper?.title}</h2>
+                  <p className="mt-1 text-sm leading-6 text-muted">
+                    Ask about its methods, findings, or limitations. Choose a prompt below to
+                    get started.
                   </p>
                 </div>
               )}
@@ -196,12 +222,33 @@ export default function ChatPage() {
                   {error}
                 </p>
               )}
-              <div ref={bottomRef} />
+              {chatError && (
+                <div
+                  className="flex max-w-[85%] items-center justify-between gap-4 border border-danger bg-surface p-3 text-sm text-danger"
+                  role="alert"
+                >
+                  <span>{chatError}</span>
+                  {retryQuestion && (
+                    <button
+                      type="button"
+                      onClick={() => handleSend(retryQuestion)}
+                      disabled={thinking}
+                      className="shrink-0 underline underline-offset-2 disabled:opacity-50"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="shrink-0 border-t border-line bg-canvas py-3">
-              <QuickActions onSelect={(prompt) => handleSend(prompt)} disabled={thinking} />
-              <div className="mt-3">
+            <div className="shrink-0 border-t border-line bg-surface p-3">
+              {historyLoaded && messages.length === 0 && (
+                <div className="mb-3">
+                  <QuickActions onSelect={(prompt) => handleSend(prompt)} disabled={thinking} />
+                </div>
+              )}
+              <div>
                 <ChatInput
                   value={input}
                   onChange={setInput}

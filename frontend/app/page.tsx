@@ -56,7 +56,7 @@ export default function LibraryPage() {
   }, [papers, query, sortBy]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <Header />
       <main className="mx-auto w-full max-w-6xl px-5 py-8 md:px-8">
         <Hero papers={papers} />

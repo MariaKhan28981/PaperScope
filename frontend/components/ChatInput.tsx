@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const MAX_HEIGHT_PX = 160;
+const MAX_HEIGHT_PX = 120;
 
 export default function ChatInput({
   value,
@@ -27,7 +27,7 @@ export default function ChatInput({
   }, [value]);
 
   return (
-    <div className="flex items-end gap-2 border border-line bg-surface p-2 focus-within:border-accent">
+    <div className="flex items-end gap-2 border border-line bg-surface p-2 focus-within:ring-2 focus-within:ring-accent/30">
       <textarea
         ref={textareaRef}
         value={value}
@@ -42,13 +42,13 @@ export default function ChatInput({
         }}
         rows={1}
         placeholder="Ask something about this paper…"
-        className="max-h-40 flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:outline-none"
+        className="max-h-[120px] flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:outline-none"
       />
       <button
         onClick={onSend}
         disabled={disabled || !value.trim()}
         aria-label="Send message"
-        className="shrink-0 bg-accent px-4 py-2 text-sm font-medium text-surface disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+        className="shrink-0 bg-accent px-4 py-2 text-sm font-medium text-surface disabled:cursor-not-allowed disabled:bg-accent/40"
       >
         Ask
       </button>
