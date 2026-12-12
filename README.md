@@ -1,15 +1,60 @@
 # PaperScope
 
-PaperScope is a local research workspace for reading papers and asking questions grounded in their contents. Upload a PDF, read it beside the conversation, and follow each answer's page citations back to the source.
+**A local-first research workspace: read a paper beside a chat that points you back to its source pages.**
+
+[![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-agents-1C3C3C)](https://www.langchain.com/langgraph)
+[![Ollama](https://img.shields.io/badge/Ollama-local%20models-blue)](https://ollama.com/)
+
+## Screenshots
+
+### Paper library
+
+![PaperScope library](docs/screenshots/library.jpeg)
+
+### PDF reader with page citations
+
+![PDF reader beside a chat with page citations](docs/screenshots/chat-citations.png)
+
+### Empty chat with suggested prompts
+
+![Empty chat state with suggested prompts](docs/screenshots/chat-empty.png)
 
 ## Features
 
 - **Local paper library:** upload PDFs, search and sort your collection, and resume the last-opened paper.
-- **Two-pane reading workspace:** view the PDF beside the chat on desktop; switch between Paper and Chat tabs on smaller screens.
-- **Verifiable answers:** assistant replies include clickable page citations that jump the PDF viewer to the cited page.
-- **Persistent conversations:** messages and citation pages are stored per paper in SQLite and restored when you return.
-- **Local RAG pipeline:** PDF text is extracted, split into chunks, embedded, and retrieved from a per-paper Chroma collection.
-- **Paper metadata:** use PDF title and author metadata when available; missing titles are recovered from first-page typography or text.
+- **Resizable reading workspace:** view the PDF beside the chat and drag the divider on desktop; switch between Paper and Chat tabs on smaller screens.
+- **Page navigation:** assistant replies can include clickable source-page chips that jump the PDF viewer to the corresponding page.
+- **Persistent conversations:** messages and source-page lists are stored per paper in SQLite and restored when you return, including after a backend restart.
+- **Local RAG pipeline:** PDF text is extracted, split into chunks, embedded locally, and retrieved from a per-paper Chroma collection.
+- **Paper metadata:** PDF title and author metadata are used when available; missing titles are recovered from first-page typography or text.
+
+## How it works
+
+```text
+Browser (Next.js)
+      | REST / multipart upload
+      v
+FastAPI backend
+  |-- SQLite: paper catalog + chat history
+  |-- PDF processor: PyMuPDF -> chunks -> embeddings -> per-paper Chroma collection
+  '-- LangGraph: researcher node -> writer node
+```
+
+1. The backend stores the uploaded PDF locally and extracts its text and metadata.
+2. Text is split into 1,000-character chunks with 200 characters of overlap. Chunks are embedded with Ollama and stored in a persistent Chroma collection named with the paper's UUID. Paper metadata and chat history are stored in SQLite.
+3. For a question, the researcher node retrieves up to five relevant chunks by similarity. For follow-ups, it first rewrites the question using up to the six most recent chat messages.
+4. The writer node answers from the retrieved context and recent conversation. The API returns unique, sorted source-page numbers from retrieved chunk metadata; the UI renders these as page-navigation chips.
+
+## Design decisions
+
+- **One Chroma collection per paper**, keyed by a UUID, so papers do not mix in retrieval and duplicate filenames cannot collide.
+- **Chunks of 1,000 characters with 200-character overlap** to balance passage coherence and retrieval precision.
+- **Server-owned chat history.** The frontend sends the paper ID and question; the backend loads and persists the conversation in SQLite.
+- **Follow-up query rewriting.** A follow-up question is rewritten into a standalone search query using recent history. This adds one local model call for follow-ups.
+- **Source chips come from retrieval metadata.** Clickable page numbers are built from the pages attached to retrieved chunks, not from model-generated page numbers. They identify retrieved context, but do not guarantee that every answer claim is supported.
+- **Synchronous indexing.** Upload waits for extraction and embedding to finish. This keeps the local single-user workflow simple; a job queue would be more suitable for larger deployments.
 
 ## Stack
 
@@ -19,14 +64,7 @@ PaperScope is a local research workspace for reading papers and asking questions
 | Backend | FastAPI, Python, LangGraph |
 | PDF processing | PyMuPDF |
 | Storage and retrieval | SQLite, Chroma |
-| Local models | Ollama: `llama3.2` and `nomic-embed-text` |
-
-## How it works
-
-1. The backend stores the uploaded PDF locally and extracts its text and metadata.
-2. Text is split into chunks and embedded into a persistent Chroma collection for that paper. Paper metadata and chat history are stored in SQLite.
-3. For a question, the researcher node retrieves relevant chunks. If needed, it rewrites a follow-up question using recent conversation history.
-4. The writer node answers from the retrieved paper context. The API returns the answer with unique, sorted page numbers, which the UI renders as PDF navigation chips.
+| Local models | Ollama: `llama3.2` for answers and `nomic-embed-text` for embeddings |
 
 ## Project layout
 
@@ -47,24 +85,32 @@ frontend/
   components/                 Library, chat, and PDF viewer UI
   lib/api.ts                  Backend request helpers
   lib/types.ts                Shared frontend API types
+
+docs/
+  screenshots/                README screenshots
 ```
 
 ## Run locally
 
 ### Prerequisites
 
-- Python and Node.js/npm
-- [Ollama](https://ollama.com/) installed and running
-- The local models used by the backend:
+- Python 3.10 or newer (the repository does not currently declare a formal Python minimum).
+- Node.js 18.17 or newer and npm.
+- [Ollama](https://ollama.com/) installed and running.
+- A few GB of free disk space for the local models; memory use depends on the selected models.
+
+Download the models used by the backend:
 
 ```powershell
 ollama pull llama3.2
 ollama pull nomic-embed-text
 ```
 
+The downloads require internet access. Once the models are available locally, PaperScope sends inference requests to the local Ollama service.
+
 ### Start the backend
 
-In a terminal from the project root:
+From the project root, in a PowerShell terminal:
 
 ```powershell
 cd backend
@@ -73,6 +119,8 @@ python -m venv venv
 python -m pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
+
+On macOS or Linux, activate the environment with `source venv/bin/activate`.
 
 The API is available at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`.
 
@@ -88,9 +136,9 @@ npm run dev
 ```
 
 On macOS or Linux, use `cp .env.local.example .env.local` instead of `Copy-Item`.
-Open `http://localhost:3000`, upload a PDF, wait for indexing, then open the paper to read and chat.
 
-`NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000`; set it in `frontend/.env.local` if the backend is hosted elsewhere.
+Open `http://localhost:3000`, upload a PDF, wait for indexing, then open it to read and chat. `NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000`; set it in `frontend/.env.local` if the backend runs at a different URL. Configuring a remote backend means requests and files are sent to that backend.
+
 
 ## API overview
 
@@ -107,7 +155,7 @@ Open `http://localhost:3000`, upload a PDF, wait for indexing, then open the pap
 
 The chat request body is `{"paper_id": "...", "question": "..."}`. A successful response has the shape `{"answer": "...", "sources": [3, 7]}`.
 
-## Quality checks
+## Checks
 
 From `frontend/`:
 
@@ -120,6 +168,16 @@ npm run build
 
 - This is a local, single-user application; it does not include authentication.
 - Answer quality depends on the locally run `llama3.2` model.
-- Retrieval currently uses similarity search without reranking, so results can miss nuance in long or structurally complex papers.
+- Retrieval uses similarity search without reranking, so results can miss nuance in long or structurally complex papers.
 - Text extraction does not perform OCR; image-only scans, figures, and some tables may not be represented well in answers.
-- Follow-up questions require an additional local model call to rewrite the query.
+- Source-page chips show where retrieved context came from, not that every answer claim is supported by those pages. Verify important claims in the PDF.
+- Answers are not streamed, and follow-up questions require an additional local model call to rewrite the query.
+- Answers are not systematically evaluated.
+
+## Roadmap
+
+- Maximal marginal relevance or cross-encoder reranking for better retrieval.
+- Streaming responses.
+- Highlighting cited text inside the PDF viewer.
+- An evaluation set to measure answer faithfulness.
+
