@@ -1,119 +1,125 @@
 # PaperScope
 
-An AI-powered workspace for organizing research papers and asking context-aware
-questions about them. PaperScope combines a **FastAPI backend** (Python,
-LangGraph, Chroma, Ollama) with a **Next.js/TypeScript/Tailwind frontend**.
+PaperScope is a local research workspace for reading papers and asking questions grounded in their contents. Upload a PDF, read it beside the conversation, and follow each answer's page citations back to the source.
 
-This lives entirely in its own folder, separate from your original
-`app.py` / `streamlit_app.py` project. Nothing in the old project was
-touched — it still runs exactly as it did before.
+## Features
 
-## What changed vs. the original prototype
+- **Local paper library:** upload PDFs, search and sort your collection, and resume the last-opened paper.
+- **Two-pane reading workspace:** view the PDF beside the chat on desktop; switch between Paper and Chat tabs on smaller screens.
+- **Verifiable answers:** assistant replies include clickable page citations that jump the PDF viewer to the cited page.
+- **Persistent conversations:** messages and citation pages are stored per paper in SQLite and restored when you return.
+- **Local RAG pipeline:** PDF text is extracted, split into chunks, embedded, and retrieved from a per-paper Chroma collection.
+- **Paper metadata:** use PDF title and author metadata when available; missing titles are recovered from first-page typography or text.
 
-| Problem in v1 | Fix in v2 |
+## Stack
+
+| Area | Technologies |
 |---|---|
-| `app.py` imported `fitz` but never ingested a PDF — it couldn't run standalone | Single backend now serves both a library UI and the chat; there's no second, broken entry point |
-| Streamlit version used an **in-memory** Chroma client — nothing survived a restart | Every paper is persisted to disk (`backend/chroma_db/`) under its own collection, keyed by a UUID, and tracked in a small SQLite catalog |
-| Only one paper at a time, no way to keep several papers around | `/api/papers` + the library page: upload many papers, they all stay listed, click into any of them |
-| No conversation memory — every question was answered in isolation | Every question and answer is persisted per paper in SQLite, so leaving a chat and coming back — even after a backend restart — shows the same conversation, until you hit "Clear conversation." A small LLM step also rewrites follow-ups ("what about section 4?") into standalone search queries before retrieval, and the writer agent sees recent turns too |
-| No `requirements.txt`, install command was just pasted in the README | `backend/requirements.txt` with pinned versions |
-| "100%" accuracy claims | Removed — see *Known limitations* below |
+| Frontend | Next.js 14 App Router, React 18, TypeScript, Tailwind CSS |
+| Backend | FastAPI, Python, LangGraph |
+| PDF processing | PyMuPDF |
+| Storage and retrieval | SQLite, Chroma |
+| Local models | Ollama: `llama3.2` and `nomic-embed-text` |
 
-## Architecture
+## How it works
 
+1. The backend stores the uploaded PDF locally and extracts its text and metadata.
+2. Text is split into chunks and embedded into a persistent Chroma collection for that paper. Paper metadata and chat history are stored in SQLite.
+3. For a question, the researcher node retrieves relevant chunks. If needed, it rewrites a follow-up question using recent conversation history.
+4. The writer node answers from the retrieved paper context. The API returns the answer with unique, sorted page numbers, which the UI renders as PDF navigation chips.
+
+## Project layout
+
+```text
+backend/
+  main.py             FastAPI routes and application setup
+  graph.py            LangGraph retrieval and answer generation
+  pdf_processor.py    PDF storage, text extraction, chunking, and Chroma
+  db.py               SQLite paper catalog and chat history
+  papers/             Uploaded PDFs, created at runtime
+  chroma_db/          Per-paper vector collections, created at runtime
+  papers_catalog.db   SQLite database, created at runtime
+
+frontend/
+  app/
+    page.tsx                  Paper library
+    chat/[paperId]/page.tsx   PDF and chat workspace
+  components/                 Library, chat, and PDF viewer UI
+  lib/api.ts                  Backend request helpers
+  lib/types.ts                Shared frontend API types
 ```
-paperscope-ai/
-├── backend/
-│   ├── main.py            # FastAPI app: /api/papers, /api/chat, /api/health
-│   ├── graph.py            # LangGraph: researcher agent -> writer agent
-│   ├── pdf_processor.py    # PDF -> chunks, stored PDF, and Chroma collection
-│   ├── db.py                # SQLite catalog of uploaded papers
-│   ├── requirements.txt
-│   └── chroma_db/           # created at runtime, gitignored
-└── frontend/
-    ├── app/
-    │   ├── page.tsx                  # library: catalog grid + upload
-    │   └── chat/[paperId]/page.tsx   # chat view for one paper
-    ├── components/
-    ├── lib/api.ts            # fetch wrappers around the backend
-    └── ...
-```
 
-Chat history is persisted server-side per paper, in the same SQLite catalog
-as the paper metadata (`chat_messages` table). Revisiting a paper's chat —
-even in a new tab or after a backend restart — reloads the full
-conversation. Use the "Clear conversation" button in the chat view to wipe
-a paper's history explicitly; there's no automatic expiry.
+## Run locally
 
-Original uploaded PDFs are stored in `backend/papers/` and served through
-`/api/papers/{paper_id}/file` for the in-app reader. Chat responses include
-the retrieved page sources; those citation markers and page references are
-persisted with assistant messages so they remain available when reopening a chat.
+### Prerequisites
 
-## Setup
+- Python and Node.js/npm
+- [Ollama](https://ollama.com/) installed and running
+- The local models used by the backend:
 
-### 1. Backend
-
-```bash
-cd backend
-python -m venv venv
-# Windows: .\venv\Scripts\Activate.ps1
-# macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-
-# make sure Ollama is running and models are pulled
+```powershell
 ollama pull llama3.2
 ollama pull nomic-embed-text
+```
 
+### Start the backend
+
+In a terminal from the project root:
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-The API is now live at `http://localhost:8000` (docs at `/docs`).
+The API is available at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`.
 
-### 2. Frontend
+### Start the frontend
 
-```bash
+In a second terminal:
+
+```powershell
 cd frontend
-cp .env.local.example .env.local
+Copy-Item .env.local.example .env.local
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Upload a PDF from the library page, wait for
-indexing to finish, then click into it to chat.
+On macOS or Linux, use `cp .env.local.example .env.local` instead of `Copy-Item`.
+Open `http://localhost:3000`, upload a PDF, wait for indexing, then open the paper to read and chat.
 
-## Known limitations (being upfront, not overselling)
+`NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000`; set it in `frontend/.env.local` if the backend is hosted elsewhere.
 
-- Answer quality depends on `llama3.2` running locally — it's a small
-  model and will occasionally miss nuance a larger model wouldn't, especially
-  on tables, figures, or multi-hop questions across sections.
-- Retrieval is still similarity search over chunks (no reranking yet) — good
-  for most questions, imperfect for very long or structurally complex papers.
-- No auth — this is built for local, single-user use, same as the original.
-- The "condense question" rewrite step adds one extra local LLM call for any
-  follow-up question, so multi-turn chats are slightly slower than the first
-  question in a conversation.
+## API overview
 
-## Suggested next steps if you want to keep pushing this
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Check backend and Ollama status |
+| `GET` | `/api/papers` | List papers in the library |
+| `POST` | `/api/papers/upload` | Upload and index a PDF |
+| `DELETE` | `/api/papers/{paper_id}` | Delete a paper, its PDF, vectors, and chat |
+| `GET` | `/api/papers/{paper_id}/file` | Serve the original PDF |
+| `GET` | `/api/papers/{paper_id}/messages` | Load saved conversation messages |
+| `DELETE` | `/api/papers/{paper_id}/messages` | Clear a paper's conversation |
+| `POST` | `/api/chat` | Ask a question and receive an answer with source page numbers |
 
-- Add MMR (`vectorstore.max_marginal_relevance_search`) instead of plain
-  similarity search to reduce redundant chunks in `context`.
-- Add a reranker (e.g. a cross-encoder) between retrieval and the writer
-  agent for higher-precision answers on long papers.
-- Stream the writer agent's response token-by-token to the frontend
-  instead of waiting for the full answer.
+The chat request body is `{"paper_id": "...", "question": "..."}`. A successful response has the shape `{"answer": "...", "sources": [3, 7]}`.
 
-  ### To restart the project
-    ### Terminal 1
-        ollama pull llama3.2
-        ollama pull nomic-embed-text
-    ### Terminal 2
-        cd backend
-        python -m venv .venv
-        \venv\Scripts\Activate.ps1
-        pip install -r requirements.txt
-        uvicorn main:app --reload --port 8000
-  ### Terminal 3
-        cd frontend
-        npm install
-        npm run dev
+## Quality checks
+
+From `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+```
+
+## Limitations
+
+- This is a local, single-user application; it does not include authentication.
+- Answer quality depends on the locally run `llama3.2` model.
+- Retrieval currently uses similarity search without reranking, so results can miss nuance in long or structurally complex papers.
+- Text extraction does not perform OCR; image-only scans, figures, and some tables may not be represented well in answers.
+- Follow-up questions require an additional local model call to rewrite the query.
