@@ -1,4 +1,4 @@
-# PaperScope
+ PaperScope
 
 **A local-first research workspace: read a paper beside a chat that points you back to its source pages.**
 
@@ -139,7 +139,6 @@ On macOS or Linux, use `cp .env.local.example .env.local` instead of `Copy-Item`
 
 Open `http://localhost:3000`, upload a PDF, wait for indexing, then open it to read and chat. `NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000`; set it in `frontend/.env.local` if the backend runs at a different URL. Configuring a remote backend means requests and files are sent to that backend.
 
-
 ## API overview
 
 | Method | Endpoint | Purpose |
@@ -164,6 +163,17 @@ npm run lint
 npm run build
 ```
 
+### Evaluation
+
+Manual spot-checks were run across **5 papers** (including *Towards 6G wireless communication networks: vision, enabling technologies, and new paradigm shifts*, *Science China Information Sciences*, Vol. 64, 110301, Jan 2021) using four rubric checks:
+
+- **Answer correctness:** Match against the paper text (`Pass` / `Partial` / `Fail`).
+- **Faithfulness:** Claims stay grounded in retrieved pages without invented duplicates, garbled wording, or self-contradictions.
+- **Citation accuracy:** Source-page chips align with the relevant section (accounting for PDF vs. article page offsets).
+- **Abstention accuracy:** Refusing to invent details when an answer is absent from the paper.
+
+Documented sample from the 6G survey audit (10 questions): **60% pass rate** (6 Pass, 2 Partial, 2 Fail), **70% weighted correctness**, **0.80/1.00 faithfulness**, **0.75/1.00 context recall**, and **1/1 abstention**. Per-paper scorecards for the remaining 4 papers are not yet committed in this repo.
+
 ## Limitations
 
 - This is a local, single-user application; it does not include authentication.
@@ -172,12 +182,11 @@ npm run build
 - Text extraction does not perform OCR; image-only scans, figures, and some tables may not be represented well in answers.
 - Source-page chips show where retrieved context came from, not that every answer claim is supported by those pages. Verify important claims in the PDF.
 - Answers are not streamed, and follow-up questions require an additional local model call to rewrite the query.
-- Answers are not systematically evaluated.
+- Evaluation is currently manual across 5 papers (with per-question scores committed only for the 10-question 6G survey audit), and citation page numbers can shift relative to article numbering.
 
 ## Roadmap
 
 - Maximal marginal relevance or cross-encoder reranking for better retrieval.
 - Streaming responses.
 - Highlighting cited text inside the PDF viewer.
-- An evaluation set to measure answer faithfulness.
-
+- Commit per-paper manual evaluation notes for all 5 tested papers, fix shifted PDF citation page numbering, and improve chunking for multi-item lists.
