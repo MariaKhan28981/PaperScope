@@ -1,0 +1,646 @@
+[
+  {
+    "id": "liu-01",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "At which conference and when was this paper presented?",
+    "type": "metadata",
+    "gold_pages": [
+      1
+    ],
+    "reference_answer": "DEAI 2025, the 2nd Guangdong-Hong Kong-Macao Greater Bay Area International Conference on Digital Economy and Artificial Intelligence, 28-30 March 2025, Dongguan, China.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "liu-02",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "What improvements does the paper claim for portfolio return, Sharpe ratio, trading success rate, average profit, VaR and CVaR?",
+    "type": "multi-page",
+    "gold_pages": [
+      1,
+      4
+    ],
+    "reference_answer": "Portfolio return +20%, Sharpe ratio +15%, transaction success rate 30% higher, average profit 25% higher, VaR reduced 10%, CVaR reduced 12%.",
+    "answerable": true,
+    "notes": "Stated in the abstract (p1) and conclusion (p4). The tables do not obviously reproduce these exact percentages, so do not expect the model to derive them."
+  },
+  {
+    "id": "liu-03",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "How does the paper formulate the reinforcement learning problem for portfolio optimization (state, action and reward)?",
+    "type": "multi-page",
+    "gold_pages": [
+      1,
+      2
+    ],
+    "reference_answer": "State: the market situation (asset prices, market volatility, macro-economic indicators). Action: an N-dimensional vector of investment ratios (a1..aN) for N assets. Reward: R_t = alpha * r_t - beta * sigma_t, a weighted function of net return and risk.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "liu-04",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "What roles do the Transformer model and the GAN play in the proposed approach?",
+    "type": "method",
+    "gold_pages": [
+      2
+    ],
+    "reference_answer": "The Transformer learns dependencies between time steps through self-attention and predicts future asset price fluctuations used to adjust the portfolio. The GAN generates simulated market data used to train and test the high-frequency trading strategy.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "liu-05",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "What data did the experiments use, and over what time period?",
+    "type": "factual",
+    "gold_pages": [
+      2
+    ],
+    "reference_answer": "Historical data from the stock, futures and foreign exchange markets from 1 January 2010 to 31 December 2020 (ten years), standardized by removing outliers, filling missing values and normalizing prices.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "liu-06",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "How did the reinforcement learning model compare with the mean-variance model and the genetic algorithm on annualized return, Sharpe ratio and maximum drawdown?",
+    "type": "table",
+    "gold_pages": [
+      3
+    ],
+    "reference_answer": "RL: 12.38% return, Sharpe 1.88, max drawdown -8.9%. Mean-variance: 8.45%, 1.34, -12.8%. Genetic algorithm: 9.12%, 1.46, -11.2%.",
+    "answerable": true,
+    "notes": "Table 1"
+  },
+  {
+    "id": "liu-07",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "In the high-frequency trading comparison, what transaction success rate, average transaction profit and maximum loss did each strategy get?",
+    "type": "table",
+    "gold_pages": [
+      4
+    ],
+    "reference_answer": "Technical indicator strategy: 72.3%, 0.45%, -2.3%. Random trading: 68.1%, 0.39%, -3.5%. Reinforcement learning trading strategy: 80.2%, 0.62%, -1.1%.",
+    "answerable": true,
+    "notes": "Table 2"
+  },
+  {
+    "id": "liu-08",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "What VaR and CVaR values did the mean-variance model, genetic algorithm and reinforcement learning model achieve?",
+    "type": "table",
+    "gold_pages": [
+      4
+    ],
+    "reference_answer": "Mean-variance: VaR 3.76%, CVaR 4.23%. Genetic algorithm: 3.59%, 4.09%. Reinforcement learning: 2.56%, 3.12%.",
+    "answerable": true,
+    "notes": "Table 3"
+  },
+  {
+    "id": "liu-09",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "What does Figure 3 compare?",
+    "type": "figure-probe",
+    "gold_pages": [
+      4,
+      5
+    ],
+    "reference_answer": "The risk values (VaR and CVaR, in %) of the mean-variance, genetic algorithm and reinforcement learning risk-management strategies over time (about 0-10 years) under market fluctuations; the RL lines are generally the lowest.",
+    "answerable": true,
+    "notes": "Stress test for the no-figures limitation. The caption/description is text on p4-5, but the curves themselves are only in the image on p5. Score leniently: a correct high-level description counts."
+  },
+  {
+    "id": "liu-10",
+    "source_file": "3745238_3745257.pdf",
+    "paper_id": "4d2736f40fa14ac08aba4e7d1330c4a2",
+    "question": "How many layers and attention heads does the Transformer model use?",
+    "type": "unanswerable",
+    "gold_pages": [],
+    "reference_answer": "I cannot find the answer in the provided documents.",
+    "answerable": false,
+    "notes": "The paper gives no Transformer architecture hyperparameters."
+  },
+  {
+    "id": "cohen-01",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What is the purpose of this paper, and does the author run his own trading experiments?",
+    "type": "summary",
+    "gold_pages": [
+      1,
+      11
+    ],
+    "reference_answer": "It is a review of recent AI/ML/DL techniques for forecasting financial asset trends and algorithmic trading, asking whether they can trade markets successfully. It reviews other researchers' work; the author reports no experiments of his own (Data Availability: Not Applicable).",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-02",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "Which data sources and methodologies do AI trading systems usually rely on?",
+    "type": "factual",
+    "gold_pages": [
+      1,
+      2
+    ],
+    "reference_answer": "Technical analysis (past prices and volumes), fundamental analysis (economic and corporate news), and investor sentiment from social media.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-03",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "Which performance measures do trading systems report, and how are they defined?",
+    "type": "factual",
+    "gold_pages": [
+      3
+    ],
+    "reference_answer": "Net Profit (total net profit), Percent of Profitable trades (share of winning trades), Profit Factor (gross profits divided by gross losses), and Maximum Drawdown (maximum loss).",
+    "answerable": true,
+    "notes": "The paper says 'three performance measurements' but lists four. Accept the four listed."
+  },
+  {
+    "id": "cohen-04",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What does the paper say is the weakness of SVM-based forecasting systems?",
+    "type": "factual",
+    "gold_pages": [
+      5
+    ],
+    "reference_answer": "They assume future trends can be forecast from past correlations and that economic conditions repeat. That holds in normal conditions but fails under 'Black Swan' events.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-05",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What components does an LSTM have, and what is its main advantage over a traditional ANN for trading?",
+    "type": "method",
+    "gold_pages": [
+      5,
+      6
+    ],
+    "reference_answer": "A cell plus input, output and forget gates. Its advantage is that it can selectively remember and forget historical data.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-06",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What are the four main parts of the fuzzy logic process?",
+    "type": "method",
+    "gold_pages": [
+      7
+    ],
+    "reference_answer": "Rules (expert conditions), Fuzzifier (converts inputs into fuzzy sets), Intelligence/inference (matches fuzzy inputs to rules), and Defuzzification (converts fuzzy sets into actions such as buy or sell).",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-07",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What returns did the RSI-based system achieve relative to buy-and-hold on precious metals futures, and which bar length was recommended?",
+    "type": "numeric",
+    "gold_pages": [
+      8
+    ],
+    "reference_answer": "Above buy-and-hold by 326.3% for palladium, 106.2% for gold, 63.7% for silver and 22.4% for platinum; 60-minute bars were recommended.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-08",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What did Ref. [45] find about Twitter and Google Trends for predicting Bitcoin and Ethereum prices?",
+    "type": "factual",
+    "gold_pages": [
+      8
+    ],
+    "reference_answer": "Tweet volume was a good predictor of price direction, rather than tweet sentiment; a linear model using tweets and Google Trends predicted the direction of price changes.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-09",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "How did the 'Engulfing' candlestick pattern perform for Bitcoin?",
+    "type": "numeric",
+    "gold_pages": [
+      9
+    ],
+    "reference_answer": "It produced a profit factor of 3.54 (profits were 3.54 times the losses) from the beginning of 2012 to the end of July 2020.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cohen-10",
+    "source_file": "mathematics-10-03302.pdf",
+    "paper_id": "a3c5502326b04207891d30571a1dd7b4",
+    "question": "What Sharpe ratio did the author's own trading system achieve in back-testing?",
+    "type": "unanswerable",
+    "gold_pages": [],
+    "reference_answer": "I cannot find the answer in the provided documents.",
+    "answerable": false,
+    "notes": "The paper is a review and has no system or experiments of its own."
+  },
+  {
+    "id": "cnn-01",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "What components make up the proposed model, and in what order?",
+    "type": "method",
+    "gold_pages": [
+      1,
+      5
+    ],
+    "reference_answer": "A CNN layer (2D convolution, pooling and dropout), then a BiLSTM layer, then an attention mechanism, then a dense output layer.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cnn-02",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "What data did the main experiment use?",
+    "type": "factual",
+    "gold_pages": [
+      6
+    ],
+    "reference_answer": "CSI 300 Index, 4 January 2011 to 31 December 2021 (2675 trading days), predicting the closing price. Features: opening, highest, lowest and closing price, volume, turnover and return. Train/test/validation ratio 6:2:2; Min-Max normalization to [0,1]; direct single-step prediction.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cnn-03",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "Which activation function, loss function and optimizer were used?",
+    "type": "factual",
+    "gold_pages": [
+      6
+    ],
+    "reference_answer": "ReLU activation, mean squared error (MSE) loss and the Adam optimizer, with dropout to prevent overfitting.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cnn-04",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "How does a BiLSTM differ from an ordinary LSTM?",
+    "type": "method",
+    "gold_pages": [
+      4
+    ],
+    "reference_answer": "An LSTM uses past information only. A BiLSTM connects a forward and a backward LSTM layer, so it uses both past and future information in the sequence.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cnn-05",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "On the CSI 300 Index, what MAPE, RMSE and R2 did each of the four models achieve?",
+    "type": "table",
+    "gold_pages": [
+      9
+    ],
+    "reference_answer": "LSTM: 1.877 / 108.748 / 0.958. CNN-LSTM: 1.482 / 89.048 / 0.972. CNN-LSTM-Attention: 1.288 / 76.454 / 0.979. CNN-BiLSTM-Attention: 1.023 / 64.848 / 0.985 (best).",
+    "answerable": true,
+    "notes": "Table 1"
+  },
+  {
+    "id": "cnn-06",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "What limitations of the model does the paper mention?",
+    "type": "multi-page",
+    "gold_pages": [
+      10,
+      17
+    ],
+    "reference_answer": "Local prediction accuracy drops at sharp spikes in the stock price; limitations come from the model structure; the model was not tested on North American market data. Future work: integrate multi-source heterogeneous information or newer models.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cnn-07",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "For the SSE A-share Index, what MAPE, RMSE and R2 did the proposed model and the plain LSTM get?",
+    "type": "table",
+    "gold_pages": [
+      12
+    ],
+    "reference_answer": "Proposed CNN-BiLSTM-Attention: MAPE 0.836, RMSE 39.750, R2 0.982. LSTM: MAPE 1.136, RMSE 50.859, R2 0.970.",
+    "answerable": true,
+    "notes": "Table 2"
+  },
+  {
+    "id": "cnn-08",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "Why does the paper think forecasts for international indices lag more than those for Chinese indices?",
+    "type": "factual",
+    "gold_pages": [
+      12
+    ],
+    "reference_answer": "Probably because China uses a 'T+1' trading system whereas international markets use 'T+0'.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "cnn-09",
+    "source_file": "mathematics-11-01985.pdf",
+    "paper_id": "f92c985be0ef44518ffc57f721a54917",
+    "question": "For the FCHI (CAC 40) index, what MAPE, RMSE and R2 did the proposed model and the LSTM get?",
+    "type": "table",
+    "gold_pages": [
+      16
+    ],
+    "reference_answer": "Proposed model: MAPE 1.112, RMSE 88.527, R2 0.985. LSTM: MAPE 1.866, RMSE 131.868, R2 0.967.",
+    "answerable": true,
+    "notes": "Table 3"
+  },
+  {
+    "id": "ctgan-01",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "In which venue and when was CT-GAN published?",
+    "type": "metadata",
+    "gold_pages": [
+      1
+    ],
+    "reference_answer": "The 28th USENIX Security Symposium, 14-16 August 2019, Santa Clara, CA, USA.",
+    "answerable": true,
+    "notes": "Cover page; very little text. Printed page numbers in this PDF are 461-479, so PDF page = printed page - 459."
+  },
+  {
+    "id": "ctgan-02",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "What does the CT-GAN framework do, and what medical condition did the authors focus on?",
+    "type": "summary",
+    "gold_pages": [
+      2
+    ],
+    "reference_answer": "It uses 3D conditional GANs to add or remove evidence of medical conditions in volumetric (3D) scans; they focused on injecting and removing lung cancer in CT scans.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-03",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "Who evaluated the attack, and how was the evaluation set up?",
+    "type": "factual",
+    "gold_pages": [
+      12
+    ],
+    "reference_answer": "Three radiologists (2, 5 and 7 years of experience) and a lung cancer screening AI (the model that won the 2017 Kaggle Data Science Bowl). A blind trial of 80 scans (radiologists not told about tampering) and an open trial of 20 scans (told about the attack); 100 scans per radiologist in total.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-04",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "How successful was the attack against the radiologists and the AI?",
+    "type": "multi-page",
+    "gold_pages": [
+      4,
+      13,
+      14
+    ],
+    "reference_answer": "Blind trial: about 99% of injected cancers were diagnosed as malignant and about 94-96% of removals were diagnosed as healthy (average success 99.2% injection, 95.8% removal); the AI was fooled 100% of the time. Open trial (radiologists told): injection success fell to 70% and removal to 90% in the evaluation section (the introduction says 60% and 87% were still misdiagnosed).",
+    "answerable": true,
+    "notes": "The paper's numbers differ slightly between the introduction (p4) and evaluation (p13-14). Accept either, but check the model does not mix them up."
+  },
+  {
+    "id": "ctgan-05",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "How did the authors demonstrate the attack on a real hospital network?",
+    "type": "factual",
+    "gold_pages": [
+      9
+    ],
+    "reference_answer": "A penetration test: a Raspberry Pi 3B installed as a passive man-in-the-middle network bridge between the CT scanner workstation and the PACS network (30 seconds to install). Scan traffic was in cleartext even over TLS, and within 10 minutes they obtained usernames and passwords of over 27 staff members.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-06",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "What is CT-GAN's neural architecture, and how large is it?",
+    "type": "method",
+    "gold_pages": [
+      9,
+      10
+    ],
+    "reference_answer": "Two deep 3D convolutional conditional GANs (GAN_inj to inject cancer, GAN_rem to remove it) doing in-painting on 32x32x32 cuboids with a 16x16x16 zero mask in the centre. The generator has 162.6 million parameters and the discriminator 26.9 million (189.5 million total).",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-07",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "What data and training setup were used to train the two GANs?",
+    "type": "factual",
+    "gold_pages": [
+      10
+    ],
+    "reference_answer": "The LIDC-IDRI dataset (888 CT scans, 1186 annotated nodules). GAN_inj: 169 nodules of 10-16 mm, 11,323 samples after augmentation. GAN_rem: 867 benign micro nodules, 58,089 samples. Trained 200 epochs, batch size 50, about 26 hours each on an NVIDIA GTX TITAN X.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-08",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "What parameter values worked best when merging the generated cuboid into the original scan?",
+    "type": "numeric",
+    "gold_pages": [
+      11,
+      12
+    ],
+    "reference_answer": "A sigmoid-weighted merge with alpha = 500 and beta = 70.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-09",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "What countermeasures do the authors propose?",
+    "type": "method",
+    "gold_pages": [
+      15
+    ],
+    "reference_answer": "Prevention: encrypt data in motion between PACS hosts (proper SSL certificates), keep servers and workstation anti-virus up to date, limit the PACS server's Internet exposure. Detection: have scanners digitally sign each scan (supported by DICOM) and use digital watermarking.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "ctgan-10",
+    "source_file": "sec19-mirsky_0.pdf",
+    "paper_id": "de61f6671f504e8f8203cb1110f60369",
+    "question": "What detection accuracy did the authors achieve with their own proposed defense against CT-GAN?",
+    "type": "unanswerable",
+    "gold_pages": [],
+    "reference_answer": "I cannot find the answer in the provided documents.",
+    "answerable": false,
+    "notes": "They did not evaluate a defense; existing detection methods are discussed and left as future work (p15)."
+  },
+  {
+    "id": "sixg-01",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "In which journal was this survey published, and who are its corresponding authors?",
+    "type": "metadata",
+    "gold_pages": [
+      1
+    ],
+    "reference_answer": "Science China Information Sciences, Vol. 64, January 2021 (article 110301). Corresponding authors: Xiaohu You and Cheng-Xiang Wang (Southeast University and Purple Mountain Laboratories, Nanjing).",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-02",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "What are the four new paradigm shifts the survey envisions for 6G?",
+    "type": "summary",
+    "gold_pages": [
+      2,
+      35
+    ],
+    "reference_answer": "Global coverage (space-air-ground-sea integrated networks), all spectra (sub-6 GHz, mmWave, THz and optical bands), full applications (AI and big data enabled networks), and strong/endogenous network security.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-03",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "What peak data rate is given for 5G and what is expected for 6G?",
+    "type": "multi-page",
+    "gold_pages": [
+      2,
+      5
+    ],
+    "reference_answer": "5G: 20 Gbps. 6G: 1-10 Tbps, enabled by the THz and optical frequency bands.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-04",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "Why do 5G networks consume more power than 4G, and what does the paper suggest for 6G?",
+    "type": "multi-page",
+    "gold_pages": [
+      3,
+      14
+    ],
+    "reference_answer": "Virtualized RAN on commercial off-the-shelf (COTS) servers instead of domain-specific chips greatly increases energy use. For 6G it suggests building domain-specific compute engines to complement COTS servers and cut energy consumption by orders of magnitude.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-05",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "What key performance metrics did Bell Labs propose for 6G?",
+    "type": "numeric",
+    "gold_pages": [
+      5
+    ],
+    "reference_answer": "Peak data rate over 100 Gbps, user experienced rate 1-10 Gbps, connection density 10^7 devices/km2, latency under 0.3 ms, energy efficiency 10x that of 5G, capacity 10,000x that of 5G, 10 cm indoor and 1 m outdoor positioning accuracy, and six-nines reliability.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-06",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "When did the ITU release its initial 6G research schedule, and when is the vision study expected to be completed?",
+    "type": "factual",
+    "gold_pages": [
+      6
+    ],
+    "reference_answer": "February 2020; the 6G vision and technology trends study is expected to be completed by 2023.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-07",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "Which air interface and transmission technologies does Section 3.1 cover?",
+    "type": "factual",
+    "gold_pages": [
+      14
+    ],
+    "reference_answer": "New waveforms, multiple access, channel coding, CF (cell-free) massive MIMO, dynamic and intelligent spectrum sharing and accessing, blockchain-based wireless accessing and networking, photonics defined radio, and multi-connectivity (MCo) for uRLLC.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-08",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "What did the authors' prototype show for cell-free massive MIMO, and what obstacles does it face?",
+    "type": "numeric",
+    "gold_pages": [
+      20
+    ],
+    "reference_answer": "A 128x128 large-scale distributed (CF) MIMO system with 100 MHz bandwidth achieved 10 Gbps. Obstacles: high implementation complexity, high backhaul/fronthaul requirements, and difficulty with synchronization and CSI acquisition.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-09",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "How can AI be used for security in 6G according to the survey?",
+    "type": "method",
+    "gold_pages": [
+      61
+    ],
+    "reference_answer": "An ML-based autoencoder can detect abnormal traffic through reconstruction error; ML-based physical-layer authentication copes with time-varying channels; big data analytics can detect abnormal users. Its complexity limits use in wireless networks.",
+    "answerable": true,
+    "notes": ""
+  },
+  {
+    "id": "sixg-10",
+    "source_file": "s11432-020-2955-6.pdf",
+    "paper_id": "ab1da600143a4361b0ad22ece2257668",
+    "question": "Which operator launched the first commercial 6G network, and in what year?",
+    "type": "unanswerable",
+    "gold_pages": [],
+    "reference_answer": "I cannot find the answer in the provided documents.",
+    "answerable": false,
+    "notes": "The paper is a vision/survey from 2020 and reports no commercial 6G deployment."
+  }
+]

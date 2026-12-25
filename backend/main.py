@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 import db
 import pdf_processor
-from graph import get_graph
+from graph import get_graph, retrieve
 
 app = FastAPI(title="PaperScope AI API")
 

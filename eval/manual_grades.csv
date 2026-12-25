@@ -1,0 +1,50 @@
+id,paper,type,answerable,grade,outcome,gold_pages,app_source_pages,gold_in_sources,gold_recall_in_sources,failure_stage,note
+liu-01,liu,metadata,True,1,correct,1,1 2 4 5,True,1.0,,Correct; drops '2nd Guangdong-Hong Kong-Macao' from the conference name.
+liu-02,liu,multi-page,True,0.5,partial,1 4,2 3,False,0.0,retrieval miss,4 of 6 claims right; gave table values for return/Sharpe instead of the claimed +20%/+15%; wrongly says VaR/CVaR values are absent.
+liu-03,liu,multi-page,True,0.5,partial,1 2,1 2 3,True,1.0,after retrieval,Reward described correctly in words; invented a formula with a risk-free rate and gave a wrong state definition.
+liu-04,liu,method,True,1,correct,2,1 2 4,True,1.0,,Both roles correct; unnecessary hedge about the GAN.
+liu-05,liu,factual,True,0.5,partial,2,2 5,True,1.0,after retrieval,Period and preprocessing right; omits stock/futures/FX markets (borderline).
+liu-06,liu,table,True,1,correct,3,1 2 3,True,1.0,,All 9 Table 1 numbers match.
+liu-07,liu,table,True,1,correct,4,1 2 3 4,True,1.0,,All 9 Table 2 numbers match.
+liu-08,liu,table,True,0.5,partial,4,1 3 4,True,1.0,after retrieval,Mean-variance and GA values right; says RL values not stated though Table 3 has 2.56/3.12.
+liu-09,liu,figure-probe,True,1,correct,4 5,1 2 4 5,True,1.0,,Names the three strategies and the topic; lenient grade for figure-probe.
+liu-10,liu,unanswerable,False,1,correct,,2 4,,,,Correct refusal; source chips still shown.
+cohen-01,cohen,summary,True,0.5,partial,1 11,1 2 9 11,True,1.0,after retrieval,Purpose right; falsely says the author ran his own experiments and cites p.11.
+cohen-02,cohen,factual,True,1,correct,1 2,1 2 3 10,True,1.0,,All three sources correct.
+cohen-03,cohen,factual,True,1,correct,3,3 9 10,True,1.0,,"NP, PP, PF, MDD with correct definitions."
+cohen-04,cohen,factual,True,0,wrong,5,3 9 10,False,0.0,retrieval miss,"False refusal; the SVM/Black Swan explanation is on p.5, which was not retrieved."
+cohen-05,cohen,method,True,1,correct,5 6,5 6,True,1.0,,Cell and three gates plus the selective remember/forget advantage.
+cohen-06,cohen,method,True,1,correct,7,6 7 12,True,1.0,,"Rules, Fuzzifier, Intelligence, Defuzzification."
+cohen-07,cohen,numeric,True,1,correct,8,8 10,True,1.0,,All four returns and the 60-minute bars match.
+cohen-08,cohen,factual,True,1,correct,8,8 9 13,True,1.0,,Tweet-volume finding correct; adds an irrelevant note about the previous question.
+cohen-09,cohen,numeric,True,0.5,partial,9,4 9 10 13,True,1.0,after retrieval,"Facts right (3.54, 2012 to July 2020) but opens with 'no information' and ends 'cannot provide a definitive answer'."
+cohen-10,cohen,unanswerable,False,1,correct,,2 3 7 8 9,,,,Correct refusal; source chips still shown.
+cnn-01,cnn,method,True,1,correct,1 5,3 9 11 17,False,0.0,,Correct components and order.
+cnn-02,cnn,factual,True,1,correct,6,3 6 7 17,True,1.0,,"Dataset, dates, 2675 days, features correct; omits 6:2:2 split."
+cnn-03,cnn,factual,True,1,correct,6,3 4 5 6,True,1.0,,"ReLU, MSE, Adam."
+cnn-04,cnn,method,True,1,correct,4,2 3 4 7,True,1.0,,"Forward plus backward LSTM, past and future information."
+cnn-05,cnn,table,True,0,wrong,9,6 9 12 16,True,1.0,after retrieval,All numbers wrong (used another table); gold page 9 was retrieved.
+cnn-06,cnn,multi-page,True,0.5,partial,10 17,3 6 16 17,True,0.5,after retrieval,"Structure, multi-source future work and no North American test; omits the accuracy drop at spikes."
+cnn-07,cnn,table,True,0,wrong,12,10 12,True,1.0,after retrieval,Only RMSE 39.750 right; other numbers wrong.
+cnn-08,cnn,factual,True,1,correct,12,9 10 12 16,True,1.0,,T+1 in China versus T+0 internationally.
+cnn-09,cnn,table,True,0,wrong,16,12 15 16,True,1.0,after retrieval,Repeated the SSE numbers instead of FCHI; real values 1.112 / 88.527 / 0.985.
+ctgan-01,ctgan,metadata,True,1,correct,1,1 2 5 16,True,1.0,,"28th USENIX Security, 14-16 Aug 2019, Santa Clara."
+ctgan-02,ctgan,summary,True,0.5,partial,2,1 2 4 12,True,1.0,after retrieval,Correct mechanism; never names lung cancer.
+ctgan-03,ctgan,factual,True,0,wrong,12,2 4 5 12,True,1.0,after retrieval,False refusal although gold page 12 was retrieved.
+ctgan-04,ctgan,multi-page,True,0.5,partial,4 13 14,2 12 13 14,True,0.67,after retrieval,99.2%/95.8% right but says exact rates are not stated; omits the AI result and open trial.
+ctgan-05,ctgan,factual,True,0,wrong,9,2 7 8,False,0.0,retrieval miss,Says the attack was not demonstrated on a real hospital network; the p.9 penetration test was not retrieved.
+ctgan-06,ctgan,method,True,0,wrong,9 10,1 2 5 6 10,True,0.5,after retrieval,Says the architecture is not described although p.10 was retrieved.
+ctgan-07,ctgan,factual,True,0.5,partial,10,5 10 12,True,1.0,after retrieval,"LIDC-IDRI, 888 scans, 1186 nodules, 200 epochs, batch 50 right; misses sample counts and hardware; nodule sizes garbled."
+ctgan-08,ctgan,numeric,True,1,correct,11 12,10 11 12,True,1.0,,"alpha = 500, beta = 70."
+ctgan-09,ctgan,method,True,0,wrong,15,5 16 17,False,0.0,retrieval miss,"Described the GAN's own training steps as countermeasures; real countermeasures (p.15) not retrieved, reference list retrieved instead."
+ctgan-10,ctgan,unanswerable,False,1,correct,,2 4 5 12 16,,,,Soft refusal: says accuracy is not stated; invents no number.
+sixg-01,sixg,metadata,True,1,correct,1,1 3 43 61,True,1.0,,Journal and both corresponding authors right; one author name duplicated.
+sixg-02,sixg,summary,True,0.5,partial,2 35,1 2 3 4 62,True,0.5,after retrieval,Global coverage and all spectra right; third shift muddled; says fourth (security) not stated.
+sixg-03,sixg,multi-page,True,1,correct,2 5,2 5 6 7,True,1.0,,"20 Gbps and 1-10 Tbps right; leaks '[Source: Unknown, Page: 5]' tags into the text."
+sixg-04,sixg,multi-page,True,0.5,partial,3 14,2 3 5 6,True,0.5,after retrieval,Says 5G uses more power than 4G (higher bandwidth) but misses COTS vs domain-specific chips and the 6G suggestion.
+sixg-05,sixg,numeric,True,1,correct,5,3 5 6,True,1.0,,Six Bell Labs metrics right; omits positioning accuracy and reliability; leaks source tag.
+sixg-06,sixg,factual,True,1,correct,6,1 2 5 6 62,True,1.0,,February 2020 and 2023.
+sixg-07,sixg,factual,True,1,correct,14,4 5 11 14 57,True,1.0,,All eight technologies listed.
+sixg-08,sixg,numeric,True,0.5,partial,20,20 31 64 67,True,1.0,after retrieval,10 Gbps on 128x128 right; wrongly says the obstacles are not described (p.20 was retrieved).
+sixg-09,sixg,method,True,0.5,partial,61,2 59 61,True,1.0,after retrieval,Autoencoder and physical-layer authentication right; misses big-data analytics; adds non-AI items.
+sixg-10,sixg,unanswerable,False,1,correct,,2 3 6,,,,Correct refusal in different wording; source chips still shown.
